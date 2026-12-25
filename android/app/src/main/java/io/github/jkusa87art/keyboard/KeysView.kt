@@ -99,7 +99,7 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
             if (key.icon != null) { val d = icon(key.icon); val s = (min(kh * .56f, 30 * dp) * if (big) 1.15f else 1f).toInt() / 2; d.setBounds((cx - s).toInt(), (cy - s).toInt(), (cx + s).toInt(), (cy + s).toInt()); d.setTint(if (acc) look.onAcc else if (key.code == SHIFT && shift > 0) look.acc else look.ink); d.draw(cv); continue }
             val t = if (key.letter && shift > 0) lang.upper(key.label) else key.label
             p.color = if (key.code == SPACE) look.soft else look.ink; p.textAlign = Paint.Align.CENTER; p.typeface = if (big) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            p.textSize = if (key.code == SPACE) 13 * dp else if (t.length > 1) min(16 * dp, kh * .4f) else min(kh * .54f, (if (big) 34 else 25) * dp); val tw = p.measureText(t); if (tw > rr.width() * .92f) p.textSize *= rr.width() * .92f / tw
+            p.textSize = if (key.code == SPACE) 13 * dp else if (t.length > 1) min(16 * dp, kh * .4f) else min(kh * .54f, (if (big) 34 else 25) * dp); val tw = p.measureText(if (key.letter && lang.latin) (if (shift > 0) "W" else "m") else t); if (tw > rr.width() * .92f) p.textSize *= rr.width() * .92f / tw
             cv.drawText(t, cx, cy - (p.ascent() + p.descent()) / 2 + if (key.hint.isNotEmpty() && kh > 36 * dp) dp * 1.5f else 0f, p)
             if (key.hint.isNotEmpty() && kh > 34 * dp) { p.color = look.soft; p.typeface = Typeface.DEFAULT; p.textSize = min(11.5f * dp, kh * .26f); p.textAlign = Paint.Align.RIGHT; cv.drawText(key.hint, rr.right - 3.5f * dp, rr.top + p.textSize * .98f, p) }
         }

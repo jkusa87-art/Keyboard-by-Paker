@@ -64,7 +64,7 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
     private fun rows() = 4 + if (prefs.on("numbers") && keys.mode == KeysView.LETTERS) 1 else 0
     private fun keysHeight(): Int {
         val r = when (prefs.int("size")) { 0 -> 46; 2 -> 62; 3 -> 74; else -> 54 }; val m = resources.displayMetrics
-        val full = dp(r * 4 + if (prefs.on("numbers")) (r * .82f).toInt() else 0); val max = (m.heightPixels * (if (landscape()) .5f else if (prefs.int("size") == 3) .52f else .45f)).toInt(); return minOf(full, max)
+        val full = dp(r * 4 + if (prefs.on("numbers")) (r * .82f).toInt() else 0); val max = (m.heightPixels * (if (landscape()) .44f else if (prefs.int("size") == 3) .52f else .45f)).toInt(); return minOf(full, max)
     }
     private fun style() {
         look = Look(prefs.dark); root?.setBackgroundColor(look.bg); strip.style(look); keys.look = look
