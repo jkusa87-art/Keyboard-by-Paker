@@ -29,6 +29,7 @@ function Eq($n, $want, $got) { Check "$n$(if ($want -cne $got) { ": '$got' zamia
 $name = 'Keyboard and Voice Typing by Paker'; $dir = "$env:ProgramFiles\$name"; $exe = "$dir\Keyboard by Paker.exe"; $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PakerKeyboard'; $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'; $v = (Get-Content wersja.json -Raw | ConvertFrom-Json).version; $Setup = (Resolve-Path $Setup).Path
 function Alive { $null -ne (Get-Process 'Keyboard by Paker' -ErrorAction SilentlyContinue) }
 
+(New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
 $p = Start-Process $Setup '/LANG=1045' -PassThru; Start-Sleep 5; Shot '01-instalator'; Stop-Process $p -Force; Start-Sleep 1
 Start-Process $Setup '/S' -Wait; Check 'pliki' (Test-Path $exe); Eq 'wersja w rejestrze' $v (Get-ItemProperty $key).DisplayVersion; Eq 'wersja pliku' $v ((Get-Item $exe).VersionInfo.ProductVersion); Check 'skrot w menu Start' ((Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\*Paker.lnk").Count -ge 1); Check 'cicha instalacja nie uruchamia' (-not (Alive))
 Start-Process $exe; Start-Sleep 12; Shot '02-pierwsze-uruchomienie'; Check 'pierwsze uruchomienie' (Alive); Check 'autostart wlaczony domyslnie' ((Get-ItemProperty $run).PakerKeyboard -like '*Keyboard by Paker.exe*/tlo'); $log0 = "$env:LOCALAPPDATA\Paker\Klawiatura\dziennik.txt"; if (Test-Path $log0) { Get-Content $log0 }
@@ -43,20 +44,20 @@ function Lay { for ($i = 0; $i -lt 10; $i++) { try { return ,([IO.File]::ReadAll
 function Pt([int]$c) { $l = (Lay)[0] -split ' '; foreach ($k in $l[3..($l.Length - 1)]) { $q = $k -split ':'; if ([int]$q[0] -eq $c) { return [int]$q[1], [int]$q[2] } }; throw "brak klawisza $c" }
 $SPACE = -4; $DEL = -2; $SHIFT = -1; $VK = -1000
 function Tap([int]$c) { $q = Pt $c; [U]::Click($q[0], $q[1]) }
-function Type([string]$s) { foreach ($c in $s.ToCharArray()) { if ($c -eq ' ') { Tap $SPACE } else { Tap ([int]$c) } } }
+function Pisz([string]$s) { foreach ($c in $s.ToCharArray()) { if ($c -eq ' ') { Tap $SPACE } else { Tap ([int]$c) } } }
 function Glide([string]$s) { $a = @(); foreach ($c in $s.ToCharArray()) { $a += Pt ([int]$c) }; [U]::Glide([int[]]$a) }
 function Hot($id) { foreach ($l in (Lay)) { $q = $l -split "`t"; if ($q[0] -eq $id) { [U]::Click([int]$q[1], [int]$q[2]); return } }; throw "brak przycisku $id" }
 function Read1 { Start-Sleep -Milliseconds 700; ([IO.File]::ReadAllText($pole) -split "`u{1}")[0] -replace "`r", '' }
 function Read2 { Start-Sleep -Milliseconds 700; ([IO.File]::ReadAllText($pole) -split "`u{1}")[1] }
 function New1($t = '') { [IO.File]::WriteAllText("$pole.cmd", $t, $enc); Start-Sleep -Milliseconds 400; [U]::Click(600, 160); Start-Sleep -Milliseconds 900 }
 Shot '03-klawiatura'; $fg = [U]::FindWindow([NullString]::Value, 'Pole probne'); [U]::SetForegroundWindow($fg) | Out-Null
-New1; Type 'zolw'; Shot '04-podpowiedzi'; Type ' '; Eq 'poprawka zolw' 'Żółw ' (Read1); Check 'klawiatura nie zabiera okna' ([U]::GetForegroundWindow() -eq $fg)
-New1; Type 'ktury '; Eq 'autokorekta' 'Który ' (Read1); Tap $DEL; Eq 'cofniecie poprawki' 'Ktury ' (Read1)
+New1; Pisz 'zolw'; Shot '04-podpowiedzi'; Pisz ' '; Eq 'poprawka zolw' 'Żółw ' (Read1); Check 'klawiatura nie zabiera okna' ([U]::GetForegroundWindow() -eq $fg)
+New1; Pisz 'ktury '; Eq 'autokorekta' 'Który ' (Read1); Tap $DEL; Eq 'cofniecie poprawki' 'Ktury ' (Read1)
 New1; Glide 'dzisiaj'; Glide 'jest'; Eq 'przesuwanie' 'Dzisiaj jest' (Read1)
-New1 'Ala ma '; Type 'kota '; Eq 'zna tekst sprzed kursora' 'Ala ma kota ' (Read1)
-New1 'Koniec. '; Type 'teraz '; Eq 'wielka litera po kropce' 'Koniec. Teraz ' (Read1)
-New1 'abc'; Tap ($VK - 0x11); Tap ([int][char]'a'); Start-Sleep -Milliseconds 600; Type 'dom '; $r = Read1; Check "Ctrl + A i nadpisanie ('$r')" ($r -match '^[Dd]om $')
-New1; [U]::Click(300, 210); Start-Sleep -Milliseconds 1200; Shot '05-haslo'; Type 'zolw '; Eq 'haslo bez poprawek' 'zolw ' (Read2)
+New1 'Ala ma '; Pisz 'kota '; Eq 'zna tekst sprzed kursora' 'Ala ma kota ' (Read1)
+New1 'Koniec. '; Pisz 'teraz '; Eq 'wielka litera po kropce' 'Koniec. Teraz ' (Read1)
+New1 'abc'; Tap ($VK - 0x11); Tap ([int][char]'a'); Start-Sleep -Milliseconds 600; Pisz 'dom '; $r = Read1; Check "Ctrl + A i nadpisanie ('$r')" ($r -match '^[Dd]om $')
+New1; [U]::Click(300, 210); Start-Sleep -Milliseconds 1200; Shot '05-haslo'; Pisz 'zolw '; Eq 'haslo bez poprawek' 'zolw ' (Read2)
 New1; Set-Clipboard 'InPost: Twoja paczka zostala wstrzymana z powodu niedoplaty 1,99 zl. Ureguluj: https://inpost-doplata.top/a1'; Start-Sleep 1; Shot '06-schowek-ostrzezenie'; Hot 'wklej'; Start-Sleep 1; Shot '07-oszustwo'; Eq 'podejrzany tekst nie wklejony' '' (Read1); Hot 'niewklejaj'
 New1; Set-Clipboard 'Spotkanie o 17'; Start-Sleep 1; Hot 'wklej'; Eq 'wklejanie' 'Spotkanie o 17' (Read1)
 Hot 'ukryj'; Start-Sleep 1; $r = [U]::Touch(300, 110); Start-Sleep 2; Shot '08-po-dotyku'; $kw = [U]::FindWindow([NullString]::Value, 'Keyboard by Paker'); Check "dotkniecie pola otwiera klawiature ($r)" ([U]::IsWindowVisible($kw))

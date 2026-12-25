@@ -271,7 +271,7 @@ Section "Program" SecMain
     StrCpy $INSTDIR "$INSTDIR\Keyboard and Voice Typing by Paker"
   ${EndIf}
   SetOutPath "$INSTDIR"
-  File /r /x "*.pdb" "${SRCDIR}\*.*"
+  File /r /x "*.pdb" /x "runtimes" /x "*.Wpf.dll" /x "*.xml" "${SRCDIR}\*.*"
   File "license.txt"
   WriteUninstaller "$INSTDIR\Odinstaluj.exe"
 

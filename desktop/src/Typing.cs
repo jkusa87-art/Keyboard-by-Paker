@@ -70,7 +70,7 @@ sealed partial class KeyboardForm {
         if (buf.Length > 0) buf.Length--; else sure = false; Sender.Swap(1, ""); Caps(); Fresh();
     }
     void DelWord() { undoNow = null; auto = false; if (comp.Length > 0) { Out("", comp.Length); ResetWord(); } else if (buf.Length == 0) Sender.Press(8, 0x11); else { int i = buf.Length; while (i > 0 && char.IsWhiteSpace(buf[i - 1])) i--; if (i > 0 && !char.IsLetterOrDigit(buf[i - 1])) i--; else while (i > 0 && (char.IsLetterOrDigit(buf[i - 1]) || buf[i - 1] == '\'')) i--; Out("", buf.Length - i); } Caps(); Fresh(); }
-    void Move(int st) { Accept(); undoNow = null; auto = false; for (int i = 0; i < Math.Abs(st); i++) Sender.Press((ushort)(st < 0 ? 0x25 : 0x27)); buf.Length = 0; sure = false; Focuser.Ask(250); Fresh(); }
+    new void Move(int st) { Accept(); undoNow = null; auto = false; for (int i = 0; i < Math.Abs(st); i++) Sender.Press((ushort)(st < 0 ? 0x25 : 0x27)); buf.Length = 0; sure = false; Focuser.Ask(250); Fresh(); }
     void Glide(float[] x, float[] y) {
         undoNow = null; if (warn != null) { warn = null; sm = Sm.Tools; } var e = Store.Engine; if (e == null || plain) return; int st = shift; if (comp.Length > 0) { FinishWord(' '); Out(" "); } else if (buf.Length > 0 && (char.IsLetterOrDigit(buf[buf.Length - 1]) || ".,!?;:)".IndexOf(buf[buf.Length - 1]) >= 0)) Out(" ");
         undoNow = null; Context(); string p = prev; bool s0 = start; int g = ++gen; var src = new TaskCompletionSource<List<string>>(); Store.Do(() => { List<string> r = null; try { r = e.Glide(x, y, x.Length, p, s0, st); } finally { src.TrySetResult(r ?? new List<string>()); } }); var l = src.Task.Wait(1200) ? src.Task.Result : new List<string>(); if (l.Count == 0) return;

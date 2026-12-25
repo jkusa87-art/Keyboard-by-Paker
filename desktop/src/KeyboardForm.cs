@@ -138,6 +138,6 @@ sealed partial class KeyboardForm : Form {
         else if (k.Letter) { char c = shift > 0 ? lang.Upper(k.Label)[0] : k.Label[0]; var q = lay.Unit(t.X0, t.Y0); Char(c, new Tap(q.X, q.Y, c)); }
         else if (k.Code > 0) Char((char)k.Code, null); else if (k.Code == KeyMap.SPACE) { if (t.Steps == 0) Space(); } else if (k.Code != KeyMap.DEL) Code(k.Code);
     }
-    static void Click() { try { Native.PlaySound(@"C:\Windows\Media\Windows Navigation Start.wav", IntPtr.Zero, 0x20003); } catch { } }
+    new static void Click() { try { Native.PlaySound(@"C:\Windows\Media\Windows Navigation Start.wav", IntPtr.Zero, 0x20003); } catch { } }
 }
 }

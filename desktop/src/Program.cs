@@ -3,7 +3,7 @@ namespace PakerKeyboard {
 /// <summary>Okno ustawień: ta sama strona co na Androidzie (folder shared), pokazana przez WebView2 z Windows.</summary>
 sealed class SettingsForm : Form {
     readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill }; readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 700 }; string last = ""; readonly KeyboardForm kb; public static string TestLog; bool ready;
-    public SettingsForm(KeyboardForm k) { kb = k; Text = Tx.T("Klawiatura i Dyktowanie by Paker"); Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); float s = Native.Scale(Handle); ClientSize = new Size((int)(620 * s), (int)(720 * s)); var wa = Screen.PrimaryScreen.WorkingArea; Height = Math.Min(Height, wa.Height); MinimumSize = new Size((int)(400 * s), (int)(480 * s)); StartPosition = FormStartPosition.CenterScreen; BackColor = ColorTranslator.FromHtml(Prefs.Dark ? "#0F1420" : "#F1F4FA"); Bar(); Controls.Add(web); Load += async (o, e) => await Init(); t.Tick += (o, e) => Push(); FormClosed += (o, e) => { t.Stop(); web.Dispose(); }; }
+    public SettingsForm(KeyboardForm k) { kb = k; Text = Tx.T("Klawiatura i Dyktowanie by Paker"); Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); float s = Native.Scale(Handle); ClientSize = new Size((int)(620 * s), (int)(720 * s)); var wa = Screen.PrimaryScreen.WorkingArea; Height = Math.Min(Height, wa.Height); MinimumSize = new Size((int)(400 * s), (int)(480 * s)); StartPosition = FormStartPosition.CenterScreen; BackColor = ColorTranslator.FromHtml(Prefs.Dark ? "#0F1420" : "#F1F4FA"); Bar(); Controls.Add(web); Shown += (o, e) => Activate(); Load += async (o, e) => await Init(); t.Tick += (o, e) => Push(); FormClosed += (o, e) => { t.Stop(); web.Dispose(); }; }
     void Bar() { try { int v = Prefs.Dark ? 1 : 0; Native.DwmSetWindowAttribute(Handle, 20, ref v, 4); } catch { } }
     async System.Threading.Tasks.Task Init() {
         try { var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Prefs.Home, "okno")); await web.EnsureCoreWebView2Async(env); } catch (Exception e) { Store.Log("okno: " + e.Message); if (MessageBox.Show(this, Tx.T("Okno ustawień potrzebuje składnika Microsoft WebView2. Otworzyć stronę pobierania?"), Text, MessageBoxButtons.YesNo) == DialogResult.Yes) Bridge.Go("https://go.microsoft.com/fwlink/p/?LinkId=2124703"); Close(); return; }
@@ -33,7 +33,7 @@ public sealed class Bridge {
     }
 }
 static class Program {
-    public static string Version => Assembly.GetExecutingAssembly().GetName().Version.ToString(3); static NotifyIcon tray; static SettingsForm set; static KeyboardForm kb; static uint msg; static Focuser fo;
+    public static string Version => Assembly.GetExecutingAssembly().GetName().Version.ToString(3); static NotifyIcon tray; static SettingsForm set; static KeyboardForm kb; static uint msg; static Focuser fo; static Listener ear;
     sealed class Listener : NativeWindow { public Listener() { CreateHandle(new CreateParams { Caption = "PakerKeyboardListener" }); } protected override void WndProc(ref Message m) { if (msg != 0 && m.Msg == msg) { if ((int)m.WParam == 1) Settings(); else if ((int)m.WParam == 2) Quit(); else kb.Open(); } base.WndProc(ref m); } }
     public static void Settings() { if (set == null || set.IsDisposed) { set = new SettingsForm(kb); set.Show(); } else { if (set.WindowState == FormWindowState.Minimized) set.WindowState = FormWindowState.Normal; set.Activate(); } }
     static void Quit() { tray.Visible = false; Store.Save(); Store.Do(() => Environment.Exit(0)); }
@@ -43,7 +43,7 @@ static class Program {
         using (var one = new Mutex(true, "PakerKeyboard", out bool first)) {
             if (!first) { Native.PostMessage(new IntPtr(0xFFFF), msg, (IntPtr)w, IntPtr.Zero); return; } if (w == 2) return;
             Native.EnableMouseInPointer(true); Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); Application.ThreadException += (o, e) => Store.Log("błąd: " + e.Exception); Prefs.Load(); Tx.Load(); bool fresh = Prefs.Get("first") == null; if (fresh) { Prefs.Set("first", Version, false); Prefs.Auto = true; }
-            kb = new KeyboardForm { OpenSettings = Settings, TestLog = Environment.GetEnvironmentVariable("PAKER_TEST_LOG") }; var h = kb.Handle; new Listener(); fo = new Focuser(kb); SettingsForm.TestLog = kb.TestLog;
+            kb = new KeyboardForm { OpenSettings = Settings, TestLog = Environment.GetEnvironmentVariable("PAKER_TEST_LOG") }; var h = kb.Handle; ear = new Listener(); fo = new Focuser(kb); SettingsForm.TestLog = kb.TestLog;
             tray = new NotifyIcon { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath), Visible = true }; tray.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) { if (kb.Visible) kb.Shut(); else kb.Open(); } }; Menu(); if (fresh || w == 1) Settings(); if (!a.Contains("/tlo") && !fresh || a.Contains("/pokaz")) kb.Open(); Store.Open(Prefs.Active, null, () => { });
             Application.Run();
         }
