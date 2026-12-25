@@ -1,0 +1,3 @@
+using System; using System.IO; using PakerKeyboard.Core;
+static class P { static int Main(string[] a) { var s = new Scam(File.ReadAllText(a[0])); int bad = 0, n = 0; foreach (var l in File.ReadLines(a[1])) { int i = l.IndexOf('\t'); string want = l.Substring(0, i), got = s.Check(l.Substring(i + 1).Replace("\\n", "\n")) ?? "-"; n++; if (got != want && got != "link") { bad++; Console.WriteLine(want + " != " + got + " | " + l); } }
+  if (s.Fake("olx.pl-dostawa.xyz") != "OLX" || s.Fake("a11egro.pl") != "Allegro" || s.Fake("allegro.pl") != null || Scam.Leaking("blik 123 456") != "blik" || Scam.Leaking("4111 1111 1111 1111") != "card" || Scam.Leaking("tel 501 234 567") != null) bad++; Console.WriteLine($"ochrona C#: {n}, roznic {bad}"); return bad; } }

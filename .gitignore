@@ -5,3 +5,7 @@ android/**/build/
 *.apk
 shots/
 __pycache__/
+desktop/publish/
+desktop/bin/
+desktop/obj/
+desktop/installer/*.exe

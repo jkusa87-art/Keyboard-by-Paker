@@ -7,6 +7,7 @@ permissions:
 concurrency: { group: '${{ github.ref }}', cancel-in-progress: true }
 jobs:
   android:
+    if: "!startsWith(github.ref_name, 'test-win')"
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -40,13 +41,51 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: zrzuty-android, path: shots }
+  nagranie:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Polskie nagranie do próby dyktowania
+        run: |
+          F=https://huggingface.co/datasets/google/fleurs/resolve/main/data/pl_pl; w=$(curl -fsSL $F/test.tsv | head -1 | cut -f2); curl -fsSL $F/audio/test.tar.gz | tar xz test/$w; sudo apt-get install -y -qq ffmpeg > /dev/null; ffmpeg -loglevel error -i test/$w -ac 1 -ar 16000 -f s16le test.pcm
+      - uses: actions/upload-artifact@v4
+        with: { name: nagranie, path: test.pcm, if-no-files-found: error }
+  windows:
+    needs: [nagranie]
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - uses: actions/download-artifact@v4
+        with: { name: nagranie }
+      - name: Program i instalator
+        run: |
+          $v = (Get-Content wersja.json -Raw | ConvertFrom-Json).version
+          dotnet build desktop\Keyboard.csproj -c Release -p:Version=$v -o desktop\publish; if ($LASTEXITCODE) { exit 1 }
+          Get-ChildItem desktop\publish -Recurse | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 200
+          $m = 'C:\Program Files (x86)\NSIS\makensis.exe'; if (-not (Test-Path $m)) { choco install nsis -y --no-progress }
+          Set-Location desktop\installer; & $m /V2 /DVERSION=$v keyboard.nsi; if ($LASTEXITCODE) { exit 1 }
+      - name: Model mowy
+        shell: bash
+        run: |
+          B=https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0; mkdir -p mowa; for f in encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt; do curl -fsSL --retry 5 -o mowa/$f $B/$f; done
+      - name: Próba na prawdziwym Windows
+        run: ./desktop/tests/windows.ps1 -Setup desktop\installer\Keyboard-Windows.exe -Out win -Pcm test.pcm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: zrzuty-windows, path: win }
+      - uses: actions/upload-artifact@v4
+        with: { name: instalator, path: desktop/installer/Keyboard-Windows.exe, if-no-files-found: error }
   wydanie:
     if: startsWith(github.ref_name, 'wydaj-v')
-    needs: [android]
+    needs: [android, windows]
     runs-on: ubuntu-latest
     env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: instalator, path: win }
       - name: Podpisana aplikacja
         run: |
           # klucz Paker jest tylko w Radio-by-Paker: tamtejszy przepis podpis-keyboard buduje i podpisuje dokładnie ten commit
@@ -57,13 +96,13 @@ jobs:
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); cert(){ "$bt/apksigner" verify --print-certs "$1" | grep 'certificate SHA-256 digest:' | sed 's/.*digest: //' | sort -u; }
           curl -fsSL -o radio.apk "$u/releases/latest/download/Radio-Android.apk"; [ "$(cert podpisane/Keyboard-Android.apk)" = "$(cert radio.apk)" ]
           "$bt/aapt2" dump badging podpisane/Keyboard-Android.apk | grep "^package: name='io.github.jkusa87art.keyboard'.*versionName='$v'"
-          mkdir out; cp podpisane/Keyboard-Android.apk out/; cd out; sha256sum * > ../SHA256SUMS.txt
+          mkdir out; cp podpisane/Keyboard-Android.apk win/Keyboard-Windows.exe out/; cd out; sha256sum * > ../SHA256SUMS.txt
           gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Klawiatura i Dyktowanie $v" --notes-file ../ZMIANY.md * ../SHA256SUMS.txt
           gh release download "$tag" -D ../check && (cd ../check && sha256sum -c SHA256SUMS.txt)
           gh release edit "$tag" --draft=false --latest
   podglad:
     if: always() && startsWith(github.ref_name, 'test-')
-    needs: [android]
+    needs: [android, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

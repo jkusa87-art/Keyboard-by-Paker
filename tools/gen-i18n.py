@@ -12,10 +12,14 @@ for f in sorted(glob.glob("i18n/strings*.txt")):
         p = line.split("|")
         if len(p) != 14: sys.exit(f"{f}:{n}: {len(p)} kolumn zamiast 14")
         D[p[0]] = p[1:]
+D[APP["pl"]] = [APP[c] for c in CODES]
 keys = set(m.group(1) for m in re.finditer(r"T\('((?:[^'\\]|\\.)*)'", open("shared/app.js", encoding="utf-8").read())); nat = set()
 for f in glob.glob("android/app/src/main/java/**/*.kt", recursive=True):
     t = open(f, encoding="utf-8").read()
     for r in (r'Tx\.t\("([^"$]+)"\)', r'(?:img|icon|button)\("\w+", "([^"]+)"', r'"more" else "less", "([^"]+)"', r'Triple\("\w+", "([^"]+)"'): nat |= set(re.findall(r, t))
+for f in glob.glob("desktop/src/*.cs"):
+    for a in re.findall(r'Tx\.T\(([^)]*)\)', open(f, encoding="utf-8").read()):
+        nat |= set(re.findall(r'"([^"]+)"', a))
 nat = {k for k in nat if not k.startswith("ochrona:")}
 miss = sorted(k for k in keys | nat if k not in D)
 if miss: sys.exit("Brak tłumaczeń:\n" + "\n".join(miss))

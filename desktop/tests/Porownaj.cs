@@ -1,0 +1,8 @@
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text.RegularExpressions; using PakerKeyboard.Core;
+static class P { static void Main(string[] a) { Pack Pk(string l) { var g0 = Lang.Of(l); using (var s = File.OpenRead(Path.Combine(a[0], l + ".bin"))) return new Pack(g0, Lexicon.Read(s), new Personal(g0)); }
+    var e = new Engine(Pk("pl"), Pk("en")); var g = new Geo(e.Lang); var t0 = DateTime.Now; int cnt = 0; using (var o = new StreamWriter(a[2])) { o.NewLine = "\n"; int n = -1;
+    foreach (var s in File.ReadLines(a[1]).Take(500)) { n++; string prev = ""; bool start = true; foreach (Match m in Regex.Matches(s, "[\\p{L}]+")) { string w = m.Value; if (w.Any(c => g.X(c) < 0)) continue; cnt++;
+        var t = w.Select((c, i) => { char k = e.Lang.Fold(c); float dx = ((i * 37 + n * 11) % 100 - 50) / 90f; return new Tap(g.X(k) + dx, g.Y(k) - dx / 2, i == 0 && char.IsUpper(c) ? char.ToUpperInvariant(k) : k); }).ToList();
+        var r = e.Suggest(t, prev, start, Engine.Fix.Normal); o.WriteLine(w + "|" + (r.FixTo ?? "null") + "|" + string.Join(",", r.Words));
+        var x = new List<float>(); var y = new List<float>(); for (int i = 0; i < t.Count - 1; i++) for (int q = 0; q < 10; q++) { x.Add(t[i].X + (t[i + 1].X - t[i].X) * q / 10f); y.Add(t[i].Y + (t[i + 1].Y - t[i].Y) * q / 10f); } if (x.Count > 5) o.WriteLine("  " + string.Join(",", e.Glide(x.ToArray(), y.ToArray(), x.Count, prev, start, 0)));
+        o.WriteLine("  " + string.Join(",", e.Next(w, false))); e.Learn(prev, start, w); prev = w; start = false; } } } Console.WriteLine($"{cnt} slow, {(DateTime.Now - t0).TotalMilliseconds / cnt:F1} ms/slowo"); } }

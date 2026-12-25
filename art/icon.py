@@ -2,7 +2,7 @@
 """Ikona i animacja (5 klatek): jasna klawiatura, ślad palca po literach i mikrofon. Rysuje SVG, zapisuje art/ikona-N.webp i wszystkie pliki pochodne."""
 import io, subprocess
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 R = Path(__file__).resolve().parents[1]
 KX = [[74 + i * 73 for i in range(6)], [110 + i * 73 for i in range(5)]]
 PTS = [(74, 262), (183, 336), (293, 262), (402, 336), (439, 262)]
@@ -26,6 +26,15 @@ out(at(0, 128), 'shared/icon.png'); out(F[0], 'art/keyboard.png'); sm = [at(i, 3
 for p in ('shared/anim.webp', 'art/keyboard-anim.webp'): out(sm[0], p, save_all=True, append_images=sm[1:], duration=[320, 260, 260, 260, 900], loop=0, quality=84, method=6)
 fg = Image.new('RGBA', (432, 432)); q = at(0, 250); fg.paste(q, (91, 91), q); out(fg, 'android/app/src/main/res/drawable-nodpi/ic_fg.png')
 bg = Image.new('RGBA', (192, 192)); d = ImageDraw.Draw(bg); d.rounded_rectangle((4, 4, 187, 187), 42, fill='#eaf1fb'); q = at(0, 150); bg.paste(q, (21, 21), q); out(bg, 'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')
+# Windows: ikona programu i obrazki instalatora
+S = (16, 20, 24, 32, 40, 48, 64, 128, 256); big = [at(0, n) for n in S]; out(big[-1], 'desktop/icon.ico', sizes=[(n, n) for n in S], append_images=big[:-1])
+def panel(icon):
+    o = Image.new('RGB', (328, 628)); d = ImageDraw.Draw(o); t, b = (62, 75, 93), (16, 21, 30)
+    for y in range(628): d.line([(0, y), (328, y)], fill=tuple(round(t[i] + (b[i] - t[i]) * y / 628) for i in range(3)))
+    i = icon.resize((272, 272), Image.LANCZOS); o.paste(i, (28, 60), i); f = lambda n, x='': ImageFont.truetype(f'/usr/share/fonts/truetype/dejavu/DejaVuSans{x}.ttf', n)
+    d.text((164, 384), 'Swipe · Voice · Fix', font=f(28, '-Bold'), fill='white', anchor='mm'); d.text((164, 430), 'by Paker', font=f(25), fill=(255, 138, 74), anchor='mm'); d.rectangle((124, 474, 204, 476), fill=(242, 101, 34)); d.text((164, 516), 'typing', font=f(20), fill='white', anchor='mm'); d.text((164, 544), 'made easy', font=f(20), fill='white', anchor='mm'); return o
+for k, i in enumerate((0, 1, 2, 4), 1): out(panel(F[i]), f'desktop/installer/welcome-{k}.bmp')
+out(panel(F[0]), 'desktop/installer/welcome.bmp'); h = Image.new('RGB', (300, 114), 'white'); i = at(0, 104); h.paste(i, (186, 5), i); out(h, 'desktop/installer/header.bmp')
 prev = Image.new('RGB', (5 * 260, 260), '#dfe6f0')
 for n in range(5): q = at(n, 256); prev.paste(q, (n * 260, 2), q)
 prev.save('/tmp/icon.png')

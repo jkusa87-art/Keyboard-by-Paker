@@ -1,0 +1,25 @@
+using System; using System.Collections.Generic; using System.Drawing; using System.Drawing.Imaging; using System.IO; using System.Linq; using System.Reflection; using System.Text; using System.Threading; using System.Windows.Forms; using PakerKeyboard; using PakerKeyboard.Core;
+/// <summary>Klawiatura bez Windows (mono): stuka w klawisze, sprawdza, co poszłoby do programu, i robi zrzuty okna.</summary>
+static class P {
+    static KeyboardForm f; static readonly StringBuilder doc = new StringBuilder(); static int bad; const BindingFlags B = BindingFlags.NonPublic | BindingFlags.Instance; static KeyMap M => (KeyMap)typeof(KeyboardForm).GetField("lay", B).GetValue(f);
+    static void Pump(int ms) { var t = DateTime.Now; do { Application.DoEvents(); Thread.Sleep(4); } while ((DateTime.Now - t).TotalMilliseconds < ms); }
+    static Key K(int c) => M.Keys.First(k => k.Code == c); static PointF C(Key k) => new PointF(k.Cx, k.Cy);
+    static void Tap(int c, int hold = 0) { var p = C(K(c)); f.PDown(1, p); if (hold > 0) Pump(hold); f.PUp(1, p); Pump(12); }
+    static void Type(string s) { foreach (char c in s) Tap(c == ' ' ? KeyMap.SPACE : c); }
+    static void Glide(string w) { var p = w.Select(c => C(K(c))).ToArray(); f.PDown(1, p[0]); for (int i = 1; i < p.Length; i++) for (int k = 1; k <= 8; k++) f.PMove(1, new PointF(p[i - 1].X + (p[i].X - p[i - 1].X) * k / 8, p[i - 1].Y + (p[i].Y - p[i - 1].Y) * k / 8)); if (w == "dzisiaj") Pic("przesuwanie"); f.PUp(1, p.Last()); Pump(30); }
+    static void Hot(string id) { var l = (System.Collections.IList)typeof(KeyboardForm).GetField("hots", B).GetValue(f); foreach (var h in l) { var t = h.GetType(); if ((string)t.GetField("Id").GetValue(h) == id) { var r = (RectangleF)t.GetField("R").GetValue(h); var p = new PointF(r.X + r.Width / 2, r.Y + r.Height / 2); f.PDown(1, p); f.PUp(1, p); Pump(60); return; } } throw new Exception("brak " + id); }
+    static void Pic(string n) { Pump(30); using (var b = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(b, new Rectangle(Point.Empty, f.Size)); b.Save(Path.Combine(dir, n + ".png"), ImageFormat.Png); } }
+    static void New(string before = "") { doc.Length = 0; doc.Append(before); f.FieldReset(); f.FieldInfo(new Focuser.Info { Before = before, Whole = true }); Pump(60); }
+    static void Is(string want, string what) { Pump(80); bool ok = doc.ToString() == want; if (!ok) bad++; Console.WriteLine((ok ? "ok  " : "ZLE ") + what + (ok ? "" : ": „" + doc + "” zamiast „" + want + "”")); } static string dir;
+    [STAThread] static int Main(string[] a) {
+        Console.OutputEncoding = new UTF8Encoding(false); dir = a[0]; Directory.CreateDirectory(dir); Prefs.Load(); Prefs.Set("langs", "pl,en"); Prefs.Set("lang", "pl"); Prefs.Set("theme", "light"); Prefs.Set("shortcuts", "[{\"k\":\"adr\",\"t\":\"ul. Długa 5, Kraków\"},{\"k\":\"pozdr\",\"t\":\"Pozdrawiam serdecznie\"}]"); Tx.Load();
+        Sender.Capture = (n, s) => { doc.Length = Math.Max(0, doc.Length - n); doc.Append(s); }; f = new KeyboardForm(); f.Open(); for (int i = 0; i < 100 && Store.Engine == null; i++) Pump(100); New(); Pic("klawiatura");
+        Type("zolw"); Pic("podpowiedzi"); Type(" "); Is("Żółw ", "zolw"); New(); Type("ktury "); Is("Który ", "ktury"); Tap(KeyMap.DEL); Is("Ktury ", "cofnięcie poprawki"); New(); Type("ktury "); Is("Ktury ", "drugi raz nie poprawia");
+        New(); Type("napewno "); Is("Na pewno ", "napewno"); New(); Type("dzieki, moze jutro "); Is("Dzięki, może jutro ", "przecinek"); New(); Type("jutro  dobrze "); Is("Jutro. Dobrze ", "dwie spacje"); New(); Glide("dzisiaj"); Glide("jest"); Is("Dzisiaj jest", "przesuwanie"); Tap(KeyMap.DEL); Is("Dzisiaj ", "cofnięcie przesunięcia");
+        New("Ala ma kota. "); Type("m"); Tap('a', 420); Is("Ala ma kota. Mą", "przytrzymanie"); New(); Type("adr "); Is("ul. Długa 5, Kraków ", "skrót"); New(); Type("blik "); Tap(KeyMap.SYM); foreach (char c in "123456") Tap(c); Is("Blik 123456", "blik"); Pic("blik"); Tap(KeyMap.ABC);
+        New(); Tap(KeyMap.VK - 0x11); Tap('c'); Is("<h:43>", "Ctrl + C"); New(); Tap(KeyMap.SHIFT); Type("dom "); Is("dom ", "shift wyłącza wielką literę");
+        New(); Hot("schowek"); Pic("schowek"); Hot("schowek"); Hot("skroty"); Pic("skroty"); Hot("poz1"); Is("Pozdrawiam serdecznie", "skrót z panelu"); f.FieldReset(); f.FieldInfo(new Focuser.Info { Secret = true }); Pic("haslo"); doc.Length = 0; Type("zolw "); Is("zolw ", "hasło bez poprawek");
+        New(); typeof(KeyboardForm).GetMethod("Paste", B).Invoke(f, new object[] { "InPost: Twoja paczka została wstrzymana z powodu niedopłaty 1,99 zł. Ureguluj: https://inpost-doplata.top/a1", false }); Pump(80); Pic("oszustwo"); Is("", "oszustwo nie wklejone"); Hot("niewklejaj");
+        New(); foreach (var (k, v) in new (string, object)[] { ("theme", "dark"), ("size", 3) }) Prefs.Set(k, v); Pump(200); Pic("ciemna-duza"); Prefs.Set("size", 1); Prefs.Set("dock", true); Prefs.Set("numbers", true); Pump(200); Pic("na-dole"); Tap(KeyMap.LANG); Pump(1500); New(); Type("dont "); Is("Don't ", "angielski"); Console.WriteLine("błędów: " + bad); return bad;
+    }
+}
