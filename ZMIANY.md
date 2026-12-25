@@ -1,3 +1,11 @@
+## 0.10.0 – wersja na Windows
+
+- Klawiatura na Windows 10 i 11: pływające okno albo pasek na dole ekranu, do dotyku i myszy
+- Ta sama nauka, podpowiedzi, przesuwanie palcem, skróty i ostrzeżenia co na Androidzie
+- Klawisze Esc, Tab, Ctrl, Win, Alt i strzałki, np. Ctrl + C jednym palcem po drugim
+- Otwiera się po dotknięciu pola tekstowego, a ikona przy zegarze ją pokazuje i chowa
+- Dyktowanie przez Windows albo bez internetu
+
 ## 0.9.0 – pierwsza wersja testowa
 
 - Pisanie stukaniem i przesuwaniem palca, podpowiedzi, 13 języków

@@ -37,7 +37,7 @@ sealed partial class KeyboardForm {
     void ShowAnswer(Engine.Answer a) { string typed = comp.ToString(), sh = Short(typed); var l = new List<string>(); if (sh != null) l.Add(sh); if (a.FixTo != null && sh == null) { l.Add(typed); l.Add(a.FixTo); l.AddRange(a.Words.Where(w => w != a.FixTo)); } else { if (sh == null) l.Add(typed); l.AddRange(a.Words); } words = Prefs.On("suggest") ? l : l.Take(2).ToList(); best = sh != null ? 0 : a.FixTo != null ? 1 : -1; sm = Sm.Words; toolsByUser = false; Relay(); }
     /// <summary>Zatwierdza słowo, w razie potrzeby poprawione; w programie zmienia tylko tę część, która się różni.</summary>
     void FinishWord(char sep) {
-        if (comp.Length == 0) return; string typed = comp.ToString(); if (glided != null) { Learn(typed); ResetWord(); return; } var a = answer; if (a == null && job != null) try { if (job.Wait(200)) a = job.Result; } catch { }
+        if (comp.Length == 0) return; string typed = comp.ToString(); if (glided != null) { Learn(typed); ResetWord(); return; } var a = answer; if (a == null && job != null) try { if (job.Wait(400)) a = job.Result; } catch { }
         string sh = sep == ' ' || sep == '\n' ? Short(typed) : null, o = sep == '\0' ? typed : sh ?? a?.FixTo ?? typed; Replace(typed, o); ResetWord(); if (o != typed) { undoWas = typed; undoNow = o + sep; } if (sh == null) Learn(o);
     }
     void Replace(string old, string now) { int c = 0; while (c < old.Length && c < now.Length && old[c] == now[c]) c++; if (c > 0 && c < old.Length && char.IsHighSurrogate(old[c - 1])) c--; if (old != now) Out(now.Substring(c), old.Length - c); }

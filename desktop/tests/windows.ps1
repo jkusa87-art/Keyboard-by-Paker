@@ -34,7 +34,7 @@ function Alive { $null -ne (Get-Process 'Keyboard by Paker' -ErrorAction Silentl
 $p = Start-Process $Setup '/LANG=1045' -PassThru; Start-Sleep 5; Shot '01-instalator'; Stop-Process $p -Force; Start-Sleep 1
 Start-Process $Setup '/S' -Wait; Check 'pliki' (Test-Path $exe); Eq 'wersja w rejestrze' $v (Get-ItemProperty $key).DisplayVersion; Eq 'wersja pliku' $v ((Get-Item $exe).VersionInfo.ProductVersion); Check 'skrot w menu Start' ((Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\*Paker.lnk").Count -ge 1); Check 'cicha instalacja nie uruchamia' (-not (Alive))
 Get-Process | Where-Object MainWindowTitle -eq 'System Properties' | ForEach-Object { $_.CloseMainWindow() | Out-Null }
-Start-Process $exe; Start-Sleep 12; Shot '02-pierwsze-uruchomienie'; [U]::Click(448, 677); Start-Sleep 2; Shot '02b-ustawienia'; Check 'pierwsze uruchomienie' (Alive); Check 'autostart wlaczony domyslnie' ((Get-ItemProperty $run).PakerKeyboard -like '*Keyboard by Paker.exe*/tlo'); $log0 = "$env:LOCALAPPDATA\Paker\Klawiatura\dziennik.txt"; if (Test-Path $log0) { Get-Content $log0 }
+Start-Process $exe; Start-Sleep 12; Shot '02-pierwsze-uruchomienie'; [U]::Click(420, 652); Start-Sleep 2; Shot '02b-ustawienia'; Check 'pierwsze uruchomienie' (Alive); Check 'autostart wlaczony domyslnie' ((Get-ItemProperty $run).PakerKeyboard -like '*Keyboard by Paker.exe*/tlo'); $log0 = "$env:LOCALAPPDATA\Paker\Klawiatura\dziennik.txt"; if (Test-Path $log0) { Get-Content $log0 }
 Start-Process $Setup '/S' -Wait; Start-Sleep 6; Check 'cicha aktualizacja wznawia program' (Alive)
 Start-Process $exe '/zakoncz' -Wait; Start-Sleep 2; Check 'zakonczenie' (-not (Alive))
 
@@ -54,7 +54,7 @@ function Read2 { Start-Sleep -Milliseconds 700; ([IO.File]::ReadAllText($pole) -
 function New1($t = '') { [IO.File]::WriteAllText("$pole.cmd", $t, $enc); Start-Sleep -Milliseconds 400; [U]::Click(600, 160); Start-Sleep -Milliseconds 900 }
 Shot '03-klawiatura'; $fg = [U]::FindWindow([NullString]::Value, 'Pole probne'); [U]::SetForegroundWindow($fg) | Out-Null
 New1; Pisz 'zolw'; Shot '04-podpowiedzi'; Pisz ' '; Eq 'poprawka zolw' 'Żółw ' (Read1); Check 'klawiatura nie zabiera okna' ([U]::GetForegroundWindow() -eq $fg)
-New1; Pisz 'ktury '; Eq 'autokorekta' 'Który ' (Read1); Tap $DEL; Eq 'cofniecie poprawki' 'Ktury ' (Read1)
+for ($i = 1; $i -le 8; $i++) { New1; Pisz 'ktury '; Eq "autokorekta $i" 'Który ' (Read1) }; Tap $DEL; Eq 'cofniecie poprawki' 'Ktury ' (Read1)
 New1; Glide 'dzisiaj'; Glide 'jest'; Eq 'przesuwanie' 'Dzisiaj jest' (Read1)
 New1 'Ala ma '; Pisz 'kota '; Eq 'zna tekst sprzed kursora' 'Ala ma kota ' (Read1)
 New1 'Koniec. '; Pisz 'teraz '; Eq 'wielka litera po kropce' 'Koniec. Teraz ' (Read1)
