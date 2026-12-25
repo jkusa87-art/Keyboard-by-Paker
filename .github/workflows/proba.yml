@@ -1,0 +1,12 @@
+name: Próba
+on: { push: { branches: ['proba-*'] } }
+permissions: { contents: write }
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          B=https://huggingface.co/datasets/futo-org/swipe.futo.org/raw/main; curl -sL $B/README.md | head -40
+          mkdir z; curl -sL https://huggingface.co/datasets/futo-org/swipe.futo.org/resolve/main/test.jsonl | shuf -n 2500 --random-source=<(yes) | xz > z/swipe.jsonl.xz; ls -la z
+          git checkout --orphan swipe && git rm -rfq --cached . && git add -f z && git -c user.name=PakerSoft.com -c user.email=PakerSoft@gmail.com commit -qm "Próbka przesunięć" && git push -qf origin swipe
