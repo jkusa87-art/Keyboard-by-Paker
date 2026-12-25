@@ -1,0 +1,86 @@
+r	PARCEL	(?<![\p{L}\p{N}])(?:paczk|paczek|paczc|przesylk|przesylek|kurier|parcel|package|shipment|courier|delivery|paket|sendung|zustellung|colis|livraison|paquete|envio|pacco|spedizione|consegna|encomenda|bezorg|zasilk|zasilek|balik|zasielk|посилк|доставк|посылк|kargo|gonderi)|包裹|快递
+r	FEE	(?<![\p{L}\p{N}])(?:doplat|doplac|doplata|niedoplat|oplat\w* (cel|manip|dodat|za ponown)|clo |uregul|brak\w* oplat|nieoplacon|(unpaid|small|customs|redelivery|outstanding) (\w+ )?(fee|charge|dut)|pay (the|a) (fee|customs|small)|(zoll|nach)gebuhr|frais (de douane|impaye)|droits de douane|tasa|aduana|dogana|spese doganal|taxa (alfan|aduan|pendent)|alfandega|(douane|inklarings)kosten|poplat|doplatek|celni|clo|доплат|мит|пошлин|gumruk|ek ucret)|费用|关税|补缴
+r	HOLD	(?<![\p{L}\p{N}])(?:(wstrzyman|zatrzyman|nie (moglismy|mozemy|udalo sie|moze zostac)[^.]{0,20}(dostarcz|dorecz)|(bledn|niepeln|niepoprawn|nieprawidl)\w* adres|zaktualizuj\w* adres|potwierdz\w* adres|(zostanie|bedzie) zwrocon)|(could not|couldn't|unable to|cannot) be? ?deliver|(on hold|held at|incomplete address|update your address|confirm your address)|konnte nicht zugestellt|adresse (aktualisier|bestatig|unvollstand)|adresse incomplete|en attente|direccion incompleta|retenid|indirizzo (incompleto|errat)|in giacenza|morada incompleta|retida|onvolledig adres|vastgehouden|neuplna adresa|zadrzen|neuplna|затриман|задержан|неполн\w* адрес|beklet|eksik adres)|地址(不完整|错误)|滞留
+r	ACCOUNT	(?<![\p{L}\p{N}])(?:kont[oau](?![rn])|dostep|kart[aey] |bankowosc|aplikacj\w+ mobil|profil zaufan|account|card |konto|zugang|compte|carte|cuenta|tarjeta|account|carta |conta |cartao|rekening|ucet|uct|akaunt|акаунт|обліков|рахун|аккаунт|счет|учетн|hesab)|账户|账号|银行卡
+r	BLOCK	(?<![\p{L}\p{N}])(?:zablokow|zawiesz|ograniczon|wygasn|wygas|nieautoryzowan|podejrzan\w+ (transak|logow|aktyw)|suspend|lock|limited|restricted|unauthori[sz]ed|unusual activity|expire|gesperrt|eingeschrankt|verdachtig|suspendu|bloqu|suspendid|sospes|bloccat|geblokkeerd|opgeschort|blokovan|pozastaven|заблок|призупин|приостанов|askiya|bloke|kapatil)|冻结|停用|异常
+r	VERIFY	(?<![\p{L}\p{N}])(?:zweryfikuj|weryfikac|potwierdz|zaktualizuj|zaloguj|kliknij|verify|confirm|update your|log ?in|click|bestatig|verifizier|klick|verifi|confirme|cliquez|actualiz|haz clic|verific|clicca|clique|bevestig|klik|over|prihlas|підтверд|перевір|натисн|подтверд|провер|нажм|dogrula|tikla)|验证|点击|登录
+r	PRIZE	(?<![\p{L}\p{N}])(?:wygral|gratulacj\w+[^.]{0,40}(wygra|nagrod|wybran)|(odbierz|odebra)\w* (swoj\w+ )?(nagrod|prezent|voucher|bon )|darmow\w+ (iphone|telefon|voucher|bon )|(you( have|'ve)?|has) won|claim your (prize|reward|gift)|lottery winner|gewonnen|gewinn (abhol|sicher)|vous avez gagne|has ganado|ha ganado|hai vinto|voce ganhou|ganhou um|je hebt gewonnen|vyhral|ви вигра|вы выигра|kazandiniz)|中奖|恭喜您
+r	JOB	(?<![\p{L}\p{N}])(?:(prac\w|zlecen\w+|zarob\w*|zarabia\w*)[^.]{0,60}(polubieni|lajk|ocen\w+ (hotel|produkt|film)|zadan\w+ (online|w telefonie)|kilka minut dziennie|bez doswiadczenia)|(remote|online|part.?time) (job|work)[^.]{0,80}(per day|daily|whatsapp|telegram|likes)|(like|rate) (youtube )?(videos|hotels|products)[^.]{0,40}(earn|paid|pay)|homeoffice[^.]{0,60}(whatsapp|telegram|taglich)|travail a domicile[^.]{0,60}(whatsapp|telegram|par jour)|trabajo (remoto|online)[^.]{0,60}(whatsapp|telegram|al dia)|lavoro (online|da casa)[^.]{0,60}(whatsapp|telegram|al giorno)|trabalho (online|remoto)[^.]{0,60}(whatsapp|telegram|por dia)|thuiswerk[^.]{0,60}(whatsapp|telegram|per dag)|praca[^.]{0,20}z domu[^.]{0,60}(whatsapp|telegram)|(підробіт|подработ|удаленн\w+ работ)[^.]{0,80}(телеграм|telegram|день|лаик)|evden calis[^.]{0,60}(whatsapp|telegram|gunluk))|(兼职|刷单)
+r	INVEST	(?<![\p{L}\p{N}])(?:inwest\w*|kryptowalut\w*|bitcoin\w*|trading\w*|platform\w* (handl|inwest)\w*|invest\w*|crypto\w*|geldanlage|inversion\w*|kryptomen\w*|інвест\w*|инвест\w*|крипто\w*|yatirim\w*|kripto\w*)|投资|加密货币|比特币
+r	GAIN	(?<![\p{L}\p{N}])(?:(gwarant|pewn)\w* (zysk|zwrot|zarob)|bez ryzyka|zysk\w* (do )?\d+ ?%|pomnoz|podwoi|pasywn\w+ doch|guaranteed|risk.?free|double your|passive income|\d+ ?% (profit|return|daily|zysku)|garantiert|risikofrei|passives einkommen|garanti|sans risque|garantizad|sin riesgo|garantit|senza rischi|sem risco|gegarandeerd|zonder risico|zarucen|bez rizika|гарантован\w+ (прибут|дохід)|гарантирован\w+ (доход|прибыл)|без риск|risksiz|garantili)|稳赚|保证收益|高回报
+r	DAILY	\d[\d .,]{1,8} ?(zl|pln|euro?|€|\$|usd|£|gbp|czk|kc|грн|руб|₽|₴|tl|₺|元) ?(dziennie|tygodniowo|miesiecznie|(na|w) (dzien|tydzien|miesiac)|a day|per day|daily|a week|per week|pro (tag|woche)|am tag|par jour|al dia|al giorno|por dia|per dag|denne|на день|в день|gunluk)
+r	CODE	(?<![\p{L}\p{N}])(?:kod\w*(?! ?(pocztow|rabat|promoc|zrodl|kreskow|qr|bled|kraj))|codes?(?! ?(post|promo|source|qr|bar))|codigo|codice|(sms|bestatigungs|verifizierungs)code|код\w*|kodu)|验证码
+r	ASKC	(?<![\p{L}\p{N}])(?:(przesl|wysl|podaj|podesl|podasz|podyktuj|przepisz|odczytaj|przyszedl|przyjdzie|dostan)\w*|(send|give|tell|forward|read) (me|us)|(schick|send|gib)\w* mir|(envoie|donne)[- ]moi|(enviame|mandame|dame|pasame)|(mandami|inviami|dammi)|(me (manda|envia|passa)|manda-me|envia-me)|(stuur|geef) me|(posli|posli|nadiktuj)\w* mi|(надішли|скинь|продиктуи|перешли|пришли)\w*|(gonder|soyle)\w*)|(发给|告诉)我
+r	BLIK	(?<![\p{L}\p{N}])(?:blik\w*)
+r	LEND	(?<![\p{L}\p{N}])(?:pozycz\w*|oddam|zwroce|przelej\w*|przelac|wygeneruj\w*|potrzeb\w*|mozesz|masz (moze )?(blik|aplikac)|dasz rade|pilne|pilnie|zaplac\w*)
+r	MONEY	(?<![\p{L}\p{N}])(?:pieniad\w*|pieniedz\w*|kas[ey](?![a-z])|gotowk\w*|przelew\w*|\d{2,6} ?(zl|pln|eur|euro|€|\$|usd|£|czk|грн|руб|tl)(?![a-z])|money|cash|bank transfer|geld|uberweis\w*|argent|virement|dinero|transferencia|bizum|soldi|bonifico|dinheiro|pix|mbway|overmaken|tikkie|penize|penez\w*|prevod|peniaze|грош\w*|переказ\w*|деньг\w*|денег|перевод\w*|para |havale)|钱|转账|汇款
+r	URGENT	(?<![\p{L}\p{N}])(?:pozycz\w*|oddam|zwroce|pilne|pilnie|natychmiast|lend|borrow|urgent\w*|pay you back|leih\w*|dringend|zuruckzahl\w*|preter|prete-moi|rembours\w*|prest(ar|ame)|devuelv\w*|prestar?mi|urgente|empresta\w*|lenen|dringend|pujc\w*|pozic\w*|nalehav\w*|surne|позич\w*|заими\w*|одолж\w*|терміново|срочно|borc|acil)|(借我|急用|马上)
+r	NEWNUM	(?<![\p{L}\p{N}])(?:(to |tu )?(moj|nasz) nowy numer|(zepsu|zgubi|rozbi|utopi|ukradli|padl)\w*[^.]{0,25}(telefon|komork)|(telefon|komork)\w*[^.]{0,25}(zepsu|zgubi|rozbi|utopi|ukradli|padl)\w*|(my|this is my) new (phone )?number|(broke|lost|dropped)( my)? phone|(meine|ist meine) neue (handy)?nummer|handy (ist )?(kaputt|verloren)|mon nouveau numero|mi nuevo numero|mio nuovo numero|meu novo numero|(mijn|m'n) nieuwe nummer|(moje|mam) nove (telefonni )?cislo|міи новии номер|мои новыи номер|yeni numaram)|(新号码|换号了|新手机号)
+r	RELATIVE	(?<![\p{L}\p{N}])(?:mamo|mamus\w*|tato|tatus\w*|babciu|dziadku|(hi|hey|hello) (mum|mom|dad)|hallo (mama|papa|oma|opa)|(coucou|salut|bonjour) (maman|papa)|hola (mama|papa)|ciao (mamma|papa)|oi (mae|pai)|hoi (mam|pap)|ahoj (mami|tati)|мам[оау]|тату|привет,? (мам|пап)|anne |baba)|(妈妈?|爸爸?)
+r	WRITE	(?<![\p{L}\p{N}])(?:napisz|odezwij|zapisz (sobie )?(ten )?numer|whats ?app\w*|write me|text me|save (it|this)|schreib\w*|speicher\w*|ecris|escribeme|scrivimi|escreve|stuur|napis|напиши\w*|yaz)|加我
+r	POLICE	(?<![\p{L}\p{N}])(?:policj\w*|policjant\w*|prokurat\w*|cbsp|cbzc|knf|abw|(pracownik|konsultant|dzial bezpieczenstwa)\w* (\w+ )?bank\w*|police|bank security|fraud department|(bank )?mitarbeiter|polizei|gendarmerie|guardia civil|policia|polizia|carabinieri|politie|policie|policia|поліц\w*|служб\w+ безпек\w*|полици\w*|служб\w+ безопасност\w*|polis)|公安|警察|银行客服
+r	SAFE	(?<![\p{L}\p{N}])(?:(bezpieczn|techniczn|rezerwow|zapasow)\w* (konto|kont[ay]|rachun)\w*|safe account|secure account|sicheres konto|compte (securise|sur)|cuenta segura|conto sicuro|conta segura|veilige rekening|bezpecny ucet|безпечн\w+ рахун\w*|безопасн\w+ счет\w*|guvenli hesap)|安全账户
+r	RAPP	(?<![\p{L}\p{N}])(?:anydesk|any desk|teamviewer|team viewer|quicksupport|quick support|rustdesk|alpemix|supremo|ultraviewer|hoptodesk)
+r	INSTALL	(?<![\p{L}\p{N}])(?:zainstal\w*|instal\w*|pobierz|sciagnij|wlacz|uruchom|podaj|install|download|open|run |herunter\w*|telecharg\w*|descarg\w*|scaric\w*|baix\w*|stahn\w*|stiahn\w*|nainstal\w*|встанов\w*|завантаж\w*|установ\w*|скача\w*|yukle\w*|indir\w*)|安装|下载
+r	WHYAPP	(?<![\p{L}\p{N}])(?:bank\w*|zwrot\w*|srodk\w*|pieniad\w*|kryptowal\w*|inwest\w*|wirus\w*|zabezpiecz\w*|refund|virus|secur\w*|crypto\w*|erstatt\w*|rembours\w*|reembols\w*|rimbors\w*|terugbetal\w*|vracen\w*|банк\w*|повернен\w*|возврат\w*|iade)|退款|银行
+r	RECEIVE	(?<![\p{L}\p{N}])(?:(odbier|odebra|otrzyma|odbior)\w*[^.]{0,40}(pieniad|pieniedz|platnos|srodk|wplat|zaplat)\w*|(receive|get|collect) (your |the )?(money|payment|funds)|(geld|zahlung) (erhalten|empfangen)|recevoir (le |l')?(paiement|argent)|recibir (el )?(pago|dinero)|ricever[ei] (il )?(pagamento|denaro)|receber (o )?(pagamento|dinheiro)|(geld|betaling) ontvangen|(prijmout|obdrzet|prijat) (platbu|penize|peniaze)|(отрима\w*) (кошт|оплат)\w*|(получ\w*) (деньг|оплат)\w*|(odeme|para)\w* al)|收款
+r	CARD	(?<![\p{L}\p{N}])(?:kart[aeeya]\w*|cvv|cvc|card|karte\w*|carte|tarjeta|carta|cartao|kaart\w*|kartu|картк\w*|карт\w*|kart\w*)|银行卡|卡号
+r	SHOPPAY	(?<![\p{L}\p{N}])(?:(kupujac\w*|oplacil\w*|zaplacil\w*|zamowil\w*)[^.]{0,60}(kurier|dostaw|link|formularz)\w*|(buyer|i)( have|'ve)? (already )?paid[^.]{0,60}(link|courier|form))
+r	TAX	(?<![\p{L}\p{N}])(?:mandat\w*|zalegl\w+ (podat|sklad|plat)\w*|(zwrot|nadplat)\w* (podatk|sklad)\w*|e-?toll|urzad skarbow\w*|egzekuc\w*|komornik\w*|(unpaid|outstanding) (toll|fine|tax|ticket)|tax refund|parking (fine|ticket)|bussgeld|steuer(erstattung|ruckzahlung)|amende|impots?|antai|multa|hacienda|reembolso|agenzia delle entrate|rimborso|boete|belastingdienst|cjib|pokut\w*|danov\w*|штраф\w*|податк\w*|налог\w*|ceza|vergi iade)|罚款|退税|违章
+r	BILL	(?<![\p{L}\p{N}])(?:(odlacz|odciec|wylacz)\w*[^.]{0,30}(prad|energi|gaz|dostaw)\w*|(prad|energi|gaz)\w*[^.]{0,40}(odlacz|odciec|odciet|wstrzyman|wylacz)\w*|(electricity|power|gas)[^.]{0,40}(disconnect|cut off)\w*)
+r	SEED	(?<![\p{L}\p{N}])(?:(seed|recovery) phrase|fraz\w+ (odzysk|seed)\w*|12 (slow|words|worter|mots|palabras|parole)|klucz\w* prywatn\w*|private key|wallet connect|(odzysk\w*|recover)[^.]{0,40}(utracon|lost|stolen)[^.]{0,20}(krypto|crypto|bitcoin|srodk|funds)\w*)|助记词|私钥
+r	EXTORT	(?<![\p{L}\p{N}])(?:nagra\w+|kamer\w*|webcam|recorded you|video of you|aufgenommen|enregistre|grabad[oa]|registrat[oa]|gravad[oa]|opgenomen|nahral\w*|запис\w*|kaydett\w*)|录像|视频
+r	PAYBTC	\b(bc1[a-z0-9]{20,}|[13][a-km-z1-9]{25,34})\b|bitcoin|btc
+r	SHAME	(?<![\p{L}\p{N}])(?:masturb\w*|intymn\w*|kompromit\w*|(wyslij|wysle|rozesl|opublik)\w*|contacts|kontakt\w*|porn\w*|contactos|contatt\w*|контакт\w*)|联系人
+r	VOTE	(?<![\p{L}\p{N}])(?:zaglosuj\w*|oddaj\w* glos|glosuj\w* na|vote for|stimm\w* (bitte )?(ab|fur)|votez? pour|vota (por|per)|проголосу\w*)|投票
+r	N_ACC	(?:(?<![\p{L}\p{N}])(?:kont[oau](?![rn])|dostep|kart[aey] |bankowosc|aplikacj\w+ mobil|profil zaufan|account|card |konto|zugang|compte|carte|cuenta|tarjeta|account|carta |conta |cartao|rekening|ucet|uct|akaunt|акаунт|обліков|рахун|аккаунт|счет|учетн|hesab)|账户|账号|银行卡)[^.!?\n]{0,60}(?:(?<![\p{L}\p{N}])(?:zablokow|zawiesz|ograniczon|wygasn|wygas|nieautoryzowan|podejrzan\w+ (transak|logow|aktyw)|suspend|lock|limited|restricted|unauthori[sz]ed|unusual activity|expire|gesperrt|eingeschrankt|verdachtig|suspendu|bloqu|suspendid|sospes|bloccat|geblokkeerd|opgeschort|blokovan|pozastaven|заблок|призупин|приостанов|askiya|bloke|kapatil)|冻结|停用|异常)|(?:(?<![\p{L}\p{N}])(?:zablokow|zawiesz|ograniczon|wygasn|wygas|nieautoryzowan|podejrzan\w+ (transak|logow|aktyw)|suspend|lock|limited|restricted|unauthori[sz]ed|unusual activity|expire|gesperrt|eingeschrankt|verdachtig|suspendu|bloqu|suspendid|sospes|bloccat|geblokkeerd|opgeschort|blokovan|pozastaven|заблок|призупин|приостанов|askiya|bloke|kapatil)|冻结|停用|异常)[^.!?\n]{0,60}(?:(?<![\p{L}\p{N}])(?:kont[oau](?![rn])|dostep|kart[aey] |bankowosc|aplikacj\w+ mobil|profil zaufan|account|card |konto|zugang|compte|carte|cuenta|tarjeta|account|carta |conta |cartao|rekening|ucet|uct|akaunt|акаунт|обліков|рахун|аккаунт|счет|учетн|hesab)|账户|账号|银行卡)
+r	N_CODE	(?:(?<![\p{L}\p{N}])(?:kod\w*(?! ?(pocztow|rabat|promoc|zrodl|kreskow|qr|bled|kraj))|codes?(?! ?(post|promo|source|qr|bar))|codigo|codice|(sms|bestatigungs|verifizierungs)code|код\w*|kodu)|验证码)[^.!?\n]{0,45}(?:(?<![\p{L}\p{N}])(?:(przesl|wysl|podaj|podesl|podasz|podyktuj|przepisz|odczytaj|przyszedl|przyjdzie|dostan)\w*|(send|give|tell|forward|read) (me|us)|(schick|send|gib)\w* mir|(envoie|donne)[- ]moi|(enviame|mandame|dame|pasame)|(mandami|inviami|dammi)|(me (manda|envia|passa)|manda-me|envia-me)|(stuur|geef) me|(posli|posli|nadiktuj)\w* mi|(надішли|скинь|продиктуи|перешли|пришли)\w*|(gonder|soyle)\w*)|(发给|告诉)我)|(?:(?<![\p{L}\p{N}])(?:(przesl|wysl|podaj|podesl|podasz|podyktuj|przepisz|odczytaj|przyszedl|przyjdzie|dostan)\w*|(send|give|tell|forward|read) (me|us)|(schick|send|gib)\w* mir|(envoie|donne)[- ]moi|(enviame|mandame|dame|pasame)|(mandami|inviami|dammi)|(me (manda|envia|passa)|manda-me|envia-me)|(stuur|geef) me|(posli|posli|nadiktuj)\w* mi|(надішли|скинь|продиктуи|перешли|пришли)\w*|(gonder|soyle)\w*)|(发给|告诉)我)[^.!?\n]{0,45}(?:(?<![\p{L}\p{N}])(?:kod\w*(?! ?(pocztow|rabat|promoc|zrodl|kreskow|qr|bled|kraj))|codes?(?! ?(post|promo|source|qr|bar))|codigo|codice|(sms|bestatigungs|verifizierungs)code|код\w*|kodu)|验证码)
+r	NOSHARE	nigdy nie|nie (podawaj|udostepniaj|przekazuj)|do not share|don't share|never share|nicht weiter|ne partagez|no compartas|non condivider|nao partilhe|nesdel|не повідомл|не сообща|paylasmayin|请勿
+b	olx	OLX	olx.pl olx.com olxgroup.com olx.ua olx.ro olx.pt olx.bg	0
+b	allegro	Allegro	allegro.pl allegro.cz allegro.sk allegro.hu allegro.eu allegrolokalnie.pl allegro.tech allegropay.pl allegrostatic.com allegroimg.com	1
+b	allegrolokalnie	Allegro Lokalnie	allegrolokalnie.pl	0
+b	vinted	Vinted	vinted.pl vinted.com vinted.net	0
+b	inpost	InPost	inpost.pl inpost.eu paczkomaty.pl easypack24.net inpostgroup.com	0
+b	paczkomat	InPost	inpost.pl paczkomaty.pl	0
+b	dhl	DHL	dhl.com dhl.pl dhl.de dhlparcel.pl dhl24.com.pl	0
+b	dpd	DPD	dpd.com dpd.com.pl dpd.pl dpdgroup.com	0
+b	fedex	FedEx	fedex.com	0
+b	novaposhta	Nova Poshta	novaposhta.ua novapost.com	0
+b	colissimo	Colissimo	colissimo.fr laposte.fr laposte.net	0
+b	chronopost	Chronopost	chronopost.fr	0
+b	royalmail	Royal Mail	royalmail.com	0
+b	postnl	PostNL	postnl.nl postnl.be postnl.com	0
+b	ceskaposta	Česká pošta	ceskaposta.cz postaonline.cz	0
+b	pocztapolska	Poczta Polska	poczta-polska.pl pocztapolska.pl envelo.pl	0
+b	orlen	Orlen	orlen.pl orlen.com orlenpaczka.pl orlen.cz orlen.de	0
+b	pkobp	PKO BP	pkobp.pl ipko.pl pkoleasing.pl	0
+b	ipko	PKO BP	ipko.pl pkobp.pl ipkobiznes.pl	0
+b	inteligo	Inteligo	inteligo.pl	0
+b	mbank	mBank	mbank.pl mbank.com mbank.cz mbank.sk	0
+b	pekao	Bank Pekao	pekao.com.pl pekao24.pl pekao.pl peopay.pl pekaobiznes24.pl	0
+b	santander	Santander	santander.pl santander.com centrum24.pl santanderconsumer.pl santander.co.uk santander.de santanderbank.com	0
+b	bankmillennium	Bank Millennium	bankmillennium.pl	0
+b	aliorbank	Alior Bank	aliorbank.pl	0
+b	ingbank	ING	ingbank.pl ing.pl ing.com	0
+b	bnpparibas	BNP Paribas	bnpparibas.pl bnpparibas.com bnpparibas	0
+b	creditagricole	Credit Agricole	credit-agricole.pl credit-agricole.com credit-agricole.fr	0
+b	velobank	VeloBank	velobank.pl	0
+b	nestbank	Nest Bank	nestbank.pl	0
+b	revolut	Revolut	revolut.com revolut.me	0
+b	facebook	Facebook	facebook.com facebook.net fb.com fb.me fbcdn.net messenger.com meta.com	0
+b	instagram	Instagram	instagram.com cdninstagram.com	0
+b	whatsapp	WhatsApp	whatsapp.com whatsapp.net wa.me	0
+b	netflix	Netflix	netflix.com netflix.net	0
+b	spotify	Spotify	spotify.com spotify.link scdn.co	0
+b	paypal	PayPal	paypal.com paypal.me paypalobjects.com	0
+b	microsoft	Microsoft	microsoft.com microsoftonline.com live.com office.com office365.com microsoft365.com sharepoint.com windows.net azure.com microsoftstore.com	0
+b	chatgpt	ChatGPT	chatgpt.com openai.com	0
+b	binance	Binance	binance.com binance.org	0
+b	steamcommunity	Steam	steamcommunity.com steampowered.com	0
+b	mobywatel	mObywatel	mobywatel.gov.pl gov.pl	0
+b	epuap	ePUAP	epuap.gov.pl gov.pl	0
+b	biedronka	Biedronka	biedronka.pl biedronka.com zakupy.biedronka.pl	1
+b	lidl	Lidl	lidl.pl lidl.com lidl.de lidl-sklep.pl	0
+b	aldi	ALDI	aldi.pl aldi.com aldi.us aldi.co.uk aldi-sued.de aldi-nord.de	0
+b	mediaexpert	Media Expert	mediaexpert.pl	0
+b	tauron	Tauron	tauron.pl tauron-dystrybucja.pl	0

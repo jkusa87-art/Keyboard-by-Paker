@@ -34,26 +34,39 @@ class Engine(val main: Pack, private val second: Pack? = null) {
         val list = merge(if (start) "" else prev) { l, c, b -> dec.type(l, taps, c, b) }.toMutableList()
         if (main.lang.code == "pl" && low.length >= 3) for (v in sound(low)) { // „ktury” → „który”, „żeka” → „rzeka”
             val i = main.lex.find(v, main.lang); if (i >= 0 && main.lex.text(i).equals(v, true)) list.add(Cand(main.lex.text(i), Decoder.LM * main.lex.score(i, ctx(main, if (start) "" else prev)) - 2.6f, 2.6f, true, "")) }
+        if (!known && low.length >= 5) split(low, prev, start)?.let { list.add(it) } // „napewno” → „na pewno”
         list.sortByDescending { it.score }
         val best = list.firstOrNull { it.whole }; var fix: String? = null
         val skip = level == Fix.OFF || best == null || typed.any { !it.isLetter() && it != '\'' && it != '-' } || packs.any { it.own.isKept(typed) } || (st == 1 && !start && !known && best.cost > 1.5f && level == Fix.SOFT) || st == 2 || typed.length < 2 && low != "i" && low != "z"
         if (!skip && best != null && !best.text.equals(typed, true)) {
-            val same = main.lang.key(best.text) == main.lang.key(typed) // różnią się tylko ą/a, ż/z…
+            val same = ' ' !in best.text && main.lang.key(best.text) == main.lang.key(typed) // różnią się tylko ą/a, ż/z…
             val lit = list.firstOrNull { it.whole && it.text.equals(typed, true) }
             val margin = best.score - (lit?.score ?: (Decoder.LM * UNKNOWN - .35f * typed.length.coerceAtMost(4)))
             fix = when {
-                known -> if (level == Fix.NORMAL && same && lit != null && margin > 3.4f) best.text else null
+                known -> if (same && (level == Fix.NORMAL && lit != null && margin > 3.4f || foreign(typed) && margin > 1f)) best.text else null
                 level == Fix.SOFT -> if (same || (best.cost < 3.4f && typed.length >= 4 && margin > 2.5f)) best.text else null
                 same -> best.text
-                else -> if (margin > (if (typed.length <= 3) 3.2f else 1.2f) && best.cost < 1.6f + 1.15f * typed.length) best.text else null
+                else -> if (margin > (if (typed.length <= 3) 2.2f else .3f) && best.cost < 1.8f + 1.35f * typed.length) best.text else null
             }
             // wyraźnie słabszy od kilku podobnych kandydatów? lepiej nie zgadywać
-            if (fix != null && !same) { val sec = list.filter { it.whole && it !== best && !it.text.equals(typed, true) }.maxOfOrNull { it.score }; if (sec != null && best.score - sec < .18f) fix = null }
+            if (fix != null && !same) { val sec = list.filter { it.whole && it !== best && !it.text.equals(typed, true) }.maxOfOrNull { it.score }; if (sec != null && best.score - sec < .1f) fix = null }
         }
         if (fix == null && level != Fix.OFF && best != null && best.text != typed && best.text.equals(typed, true) && st == 0) fix = best.text.takeIf { it != low } // polska → Polska, i → I
         val out = LinkedHashSet<String>(); fix?.let { out.add(cased(it, st)) }
         for (c in list) { if (out.size >= 6) break; out.add(cased(c.text, st)) }
         return Answer(out.filter { it != typed }.take(5), fix?.let { cased(it, st) }?.takeIf { it != typed }, known)
+    }
+
+    /** Słowo jest tylko w drugim języku („byc” z angielskich napisów nie ma blokować „być”). */
+    private fun foreign(w: String) = main.lex.find(w, lang) < 0 && !main.own.knows(w) && !main.own.knows(lang.lower(w))
+    /** Słowo zapisane tak samo albo najczęstsze, które różni się tylko znakami diakrytycznymi. */
+    private fun word(w: String): Int { val lx = main.lex; val e = lx.find(w, lang); if (e >= 0) return e; val n = lx.node(lang.key(w)); return if (n <= 0 || lx.word[n] == lx.word[n + 1]) -1 else lx.word[n] }
+    private fun split(w: String, prev: String, start: Boolean): Cand? {
+        var best: Cand? = null; val lx = main.lex; val c = ctx(main, if (start) "" else prev)
+        for (i in 1 until w.length - 1) { if (i == 1 && w[0] !in "aiouwz") continue; val a = word(w.substring(0, i)); if (a < 0 || lx.lp(a) < -9f) continue; val b = word(w.substring(i)); if (b < 0 || lx.lp(b) < -12.5f) continue
+            val p = lx.next(a)?.lp(b) ?: Float.NaN; if (p.isNaN()) continue // tylko słowa, które naprawdę stoją obok siebie
+            val s = Decoder.LM * (lx.score(a, c) + p) - 2f; if (best == null || s > best!!.score) best = Cand(lx.text(a) + " " + lx.text(b), s, 2f, true, "") }
+        return best
     }
 
     /** Przesunięcie palca: x, y w jednostkach klawisza. */

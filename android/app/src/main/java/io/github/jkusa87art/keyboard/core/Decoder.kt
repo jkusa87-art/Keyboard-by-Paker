@@ -12,7 +12,7 @@ class Cand(val text: String, val score: Float, val cost: Float, val whole: Boole
 class Decoder(val geo: Geo) {
     companion object {
         var BEAM = 160; var SIG = .46f; var OMIT = 4.6f; var EXTRA = 4.6f; var SWAP = 3.6f; var FAR = 6.5f; var LM = .75f
-        var GBEAM = 500; var GP = 1.35f; var GD = 1.1f; var GL = .85f; var GCAP = 9f; var GN = .25f
+        var GBEAM = 500; var GP = 2.2f; var GD = 1.5f; var GL = 1f; var GCAP = 8f; var GN = -.7f; var GY = 1.6f; var GS = 6.2f // dobrane na prawdziwych przesunięciach (tests/Strojenie.kt)
         const val STEP = .22f
     }
 
@@ -91,11 +91,11 @@ class Decoder(val geo: Geo) {
     fun glide(lx: Lexicon, gx: FloatArray, gy: FloatArray, len: Int, ctx: Lexicon.Next?, bias: Float = 0f, limit: Int = 6): List<Cand> {
         if (lx.size == 0) return emptyList(); val (x, y) = resample(gx, gy, len); val m = x.size; if (m < 3) return emptyList()
         val near = HashMap<Char, FloatArray>()
-        fun pt(c: Char) = near.getOrPut(c) { val cx = geo.x(c); val cy = geo.y(c); FloatArray(m) { val dx = x[it] - cx; val dy = y[it] - cy; min(GCAP, GP * (dx * dx + dy * dy)) } }
+        fun pt(c: Char) = near.getOrPut(c) { val cx = geo.x(c); val cy = geo.y(c); FloatArray(m) { val dx = x[it] - cx; val dy = (y[it] - cy) * GY; min(GCAP, GP * (dx * dx + dy * dy)) } }
         val segs = HashMap<Int, FloatArray>()
         fun seg(a: Char, b: Char) = segs.getOrPut(a.code * 65536 + b.code) {
             val ax = geo.x(a); val ay = geo.y(a); val bx = geo.x(b) - ax; val by = geo.y(b) - ay; val l2 = max(1e-6f, bx * bx + by * by); var s = 0f
-            FloatArray(m) { val u = (((x[it] - ax) * bx + (y[it] - ay) * by) / l2).coerceIn(0f, 1f); val dx = x[it] - ax - u * bx; val dy = y[it] - ay - u * by; s += min(4f, dx * dx + dy * dy) * STEP * GD; s }
+            FloatArray(m) { val u = (((x[it] - ax) * bx + (y[it] - ay) * by) / l2).coerceIn(0f, 1f); val dx = x[it] - ax - u * bx; val dy = (y[it] - ay - u * by) * GY; s += min(GS, dx * dx + dy * dy) * STEP * GD; s }
         }
         var nodes = ArrayList<Int>(); var cols = ArrayList<FloatArray>(); val INF = 1e6f; val out = HashMap<String, Cand>()
         for (c in lx.child[0] until lx.child[1]) { val p = pt(lx.ch[c])[0]; if (p < GCAP) { nodes.add(c); cols.add(FloatArray(m) { if (it == 0) p else INF }) } }

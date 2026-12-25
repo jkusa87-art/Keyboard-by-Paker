@@ -63,10 +63,15 @@ fun main(a: Array<String>) {
     }
     val en = Engine(pack(a[0], "en")); val re = real(a[3])
     if (mode == "all" || mode == "typ") println("EN niedbale: " + typing(en, File(a[2]).readLines().take(800), .3, true, Engine.Fix.NORMAL, .02))
-    if (mode == "sweep") { val s = re.take(1200)
-        for (gp in listOf(.9f, 1.35f, 2f)) for (gd in listOf(.6f, 1.1f, 2f)) for (gl in listOf(.5f, .85f, 1.2f)) for (gn in listOf(-.3f, .25f)) { Decoder.GP = gp; Decoder.GD = gd; Decoder.GL = gl; Decoder.GN = gn; val r = glideReal(en, s); println("gp=$gp gd=$gd gl=$gl gn=$gn  %.1f %.1f".format(r.first, r.second)) } }
+    if (mode == "sweep") { val q = Random(a[5].toLong()); val s = re.shuffled(Random(1)).take(900); val t = hard.take(110); var best = 0.0
+        fun u(lo: Double, hi: Double) = (lo + (hi - lo) * q.nextDouble()).toFloat()
+        var c = floatArrayOf(1.35f, 2f, .85f, 0f, 9f, 1f, 4f)
+        for (i in 0 until 140) { val x = if (i < 60) floatArrayOf(u(.6, 4.0), u(.8, 7.0), u(.4, 1.5), u(-1.0, .6), u(4.0, 16.0), u(.8, 1.6), u(1.5, 9.0)) else FloatArray(7) { k -> c[k] * (1 + .18f * q.nextGaussian().toFloat()) + if (k == 3) .1f * q.nextGaussian().toFloat() else 0f }
+            Decoder.GP = x[0]; Decoder.GD = x[1]; Decoder.GL = x[2]; Decoder.GN = x[3]; Decoder.GCAP = x[4]; Decoder.GY = x[5]; Decoder.GS = x[6]
+            val r = glideReal(en, s); val v = r.first + .4 * r.second; if (v > best) { best = v; c = x; println("%d  %.1f %.1f  ".format(i, r.first, r.second) + x.joinToString(" ") { "%.2f".format(it) }) } }
+        return }
     val r = glideReal(en, re); println("Prawdziwe przesunięcia EN bez kontekstu: %.1f%% / w pasku %.1f%% ".format(r.first, r.second) + r.third)
     println("PL przesuwanie: " + glidePl(pl, hard))
-    for (w in listOf("ktury", "zolw", "chcialbym", "napewno", "rzuty", "dzieki", "przepraszma", "zadanie", "moze", "ze", "prosze")) { val g = Geo(pl.lang); val s = pl.suggest(w.map { Tap(g.x(it), g.y(it), it) }, "", true, Engine.Fix.NORMAL); println("$w → fix=${s.fix} ${s.words}") }
+    for (w in listOf("ktury", "zolw", "chcialbym", "napewno", "rzuty", "dzieki", "przepraszma", "zadanie", "moze", "ze", "prosze", "niewiem", "wogole", "narazie", "zkad", "polska", "warszawa", "Kasia", "xiaomi", "byc")) { val g = Geo(pl.lang); val s = pl.suggest(w.map { Tap(g.x(it), g.y(it), it) }, "", true, Engine.Fix.NORMAL); println("$w → fix=${s.fix} ${s.words}") }
     println("po „nie”: ${pl.next("nie", false)}, początek: ${pl.next("", true)}, po „dzień”: ${pl.next("dzień", false)}")
 }
