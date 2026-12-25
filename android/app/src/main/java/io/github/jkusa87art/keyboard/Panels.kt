@@ -94,3 +94,14 @@ class VoicePanel(s: KeyboardService) : Panel(s, null) {
     fun partial(t: String) { heard.text = t }
     fun level(v: Float) { level = level * .6f + v.coerceIn(0f, 1f) * .4f; ring.invalidate() }
 }
+
+/** Podejrzana wiadomość w schowku: całe wyjaśnienie dużymi literami, a dopiero pod nim wklejenie. */
+@SuppressLint("ViewConstructor")
+class WarnPanel(s: KeyboardService, why: String, clip: String, done: (Boolean) -> Unit) : Panel(s, null) {
+    init {
+        setPadding(s.dp(14), s.dp(10), s.dp(14), s.dp(10)); val senior = s.prefs.int("size") == 3
+        addView(LinearLayout(s).apply { gravity = Gravity.CENTER_VERTICAL; addView(ImageView(s).apply { setImageResource(R.drawable.k_warn); setColorFilter(look.warn) }, LayoutParams(s.dp(30), s.dp(30)).apply { marginEnd = s.dp(10) }); addView(text(Tx.t("ochrona:notice"), if (senior) 23f else 19f, true).apply { setTextColor(look.warn) }) })
+        addView(ScrollView(s).apply { addView(LinearLayout(s).apply { orientation = VERTICAL; addView(text(why, if (senior) 20f else 16.5f).apply { setLineSpacing(0f, 1.12f) }); addView(text("„" + clip.take(160).trim().replace('\n', ' ') + "”", 13.5f).apply { setTextColor(look.soft); maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(0, s.dp(8), 0, 0) }) }) }, LayoutParams(-1, 0, 1f).apply { topMargin = s.dp(8); bottomMargin = s.dp(8) })
+        val b = LinearLayout(s); for ((t, ok) in listOf(Tx.t("Wklej mimo to") to true, Tx.t("Nie wklejaj") to false)) b.addView(text(t, 16f, true).apply { gravity = Gravity.CENTER; background = GradientDrawable().apply { cornerRadius = s.dp(10).toFloat(); setColor(if (ok) look.key else look.acc) }; setTextColor(if (ok) look.ink else look.onAcc); setPadding(s.dp(6), 0, s.dp(6), 0); setOnClickListener { done(ok) } }, LayoutParams(0, s.dp(48), 1f).apply { if (!ok) marginStart = s.dp(8) }); addView(b, LayoutParams(-1, -2))
+    }
+}

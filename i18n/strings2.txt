@@ -72,3 +72,4 @@ Za mało pamięci na dyktowanie bez internetu. Zamknij inne programy albo wybier
 Zakończ dyktowanie|Stop dictation|Diktat beenden|Arrêter la dictée|Terminar el dictado|Termina la dettatura|Terminar o ditado|Dicteren stoppen|Ukončit diktování|Ukončiť diktovanie|Завершити диктування|Закончить диктовку|Dikteyi bitir|结束听写
 Zapisuję…|Writing it down…|Wird aufgeschrieben …|Transcription…|Escribiendo…|Trascrivo…|A escrever…|Wordt uitgeschreven…|Zapisuji…|Zapisujem…|Записую…|Записываю…|Yazılıyor…|正在转写…
 Zapomnij|Forget|Vergessen|Oublier|Olvidar|Dimentica|Esquecer|Vergeten|Zapomenout|Zabudnúť|Забути|Забыть|Unut|忘记
+Nie wklejaj|Don’t paste|Nicht einfügen|Ne pas coller|No pegar|Non incollare|Não colar|Niet plakken|Nevkládat|Nevkladať|Не вставляти|Не вставлять|Yapıştırma|不粘贴

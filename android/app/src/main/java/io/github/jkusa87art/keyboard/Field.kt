@@ -9,7 +9,9 @@ class Field(private val now: () -> Long, private val conn: () -> InputConnection
     private val text = StringBuilder(); private var comp = 0; private var valid = false; private var all = false; private var pos = -1; private val mine = ArrayDeque<Int>()
     private val ic get() = conn()
 
-    fun open(a: Int, b: Int) { text.setLength(0); comp = 0; valid = false; asked = -5000L; pos = minOf(a, b); selected = a != b; mine.clear() }
+    /** [known] = tekst przed kursorem podany przy otwarciu pola. */
+    fun open(a: Int, b: Int, known: CharSequence? = null) { text.setLength(0); comp = 0; valid = false; asked = -5000L; pos = minOf(a, b); selected = a != b; mine.clear()
+        if (a == 0 && b == 0) { valid = true; all = true } else if (known != null) { text.append(known.takeLast(400)); valid = true; all = known.length < 400 && known.length == pos } }
     fun stale() { valid = false; pos = -1; mine.clear(); edited = now() }
     private fun load() { if (valid || now() - asked < 700) return; val t = ic?.getTextBeforeCursor(400, 0); if (t == null) { asked = now(); return }; asked = -5000L; text.setLength(0); text.append(t); all = t.length < 400; valid = true }
     /** Do [n] znaków przed kursorem; null, gdy program nie odpowiada. */

@@ -87,7 +87,7 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
     private val engine get() = Store.engine?.takeIf { it.lang.code == lang.code }
 
     override fun onStartInputView(i: EditorInfo, restarting: Boolean) {
-        super.onStartInputView(i, restarting); Tx.load(this); reset(); field.open(i.initialSelStart, i.initialSelEnd); undo = null; auto = false; closePanel()
+        super.onStartInputView(i, restarting); Tx.load(this); reset(); field.open(i.initialSelStart, i.initialSelEnd, if (Build.VERSION.SDK_INT >= 30) i.getInitialTextBeforeCursor(400, 0) else null); undo = null; auto = false; warn = null; closePanel()
         val cls = i.inputType and InputType.TYPE_MASK_CLASS; val v = i.inputType and InputType.TYPE_MASK_VARIATION; val text = cls == InputType.TYPE_CLASS_TEXT
         secret = (text && v in listOf(InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) || (cls == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
         val addr = text && v in listOf(InputType.TYPE_TEXT_VARIATION_URI, InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)
@@ -98,7 +98,7 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
         action = if (i.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) 0 else i.imeOptions and EditorInfo.IME_MASK_ACTION
         keys.enterIcon = when (action) { EditorInfo.IME_ACTION_SEARCH -> "search"; EditorInfo.IME_ACTION_SEND -> "send"; EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_NEXT -> "next"; EditorInfo.IME_ACTION_DONE -> "done"; else -> "enter" }; keys.enterAccent = keys.enterIcon != "enter"
         style(); loadLang(); root?.requestApplyInsets(); if (prefs.p.getBoolean("dictate", false)) { prefs.p.edit().remove("dictate").apply(); ui.postDelayed({ voice() }, 300) }
-        caps(); refresh()
+        caps(); refresh(); ui.postDelayed(late0, 750)
     }
     override fun onFinishInputView(f: Boolean) { super.onFinishInputView(f); closePanel(); reset(); Store.save(this) }
     override fun onWindowShown() { super.onWindowShown(); root?.requestApplyInsets() }
@@ -263,17 +263,17 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
     private fun newClip() {
         val cm = getSystemService(ClipboardManager::class.java); val d = try { cm.primaryClip } catch (_: Exception) { null } ?: return
         if (Build.VERSION.SDK_INT >= 24 && d.description.extras?.getBoolean(if (Build.VERSION.SDK_INT >= 33) ClipDescription.EXTRA_IS_SENSITIVE else "android.content.extra.IS_SENSITIVE") == true || secret) return
-        val t = d.getItemAt(0)?.text?.toString()?.takeIf { it.isNotBlank() && it.length < 20000 } ?: return; clips.add(t, prefs.on("clip")); clipWarn = null
+        val t = d.getItemAt(0)?.text?.toString()?.takeIf { it.isNotBlank() && it.length < 20000 } ?: return; clips.add(t, prefs.on("clip")); clipWarn = null; warn = null
         if (prefs.on("scam")) { val s = Store.scam; if (s != null) Store.work.execute { val k = try { s.check(t) } catch (_: Exception) { null }; ui.post { clipWarn = k; refresh() } } else refresh() } else refresh()
     }
     fun paste(t: String, sure: Boolean = false) {
-        val s = Store.scam; if (!sure && prefs.on("scam") && s != null) { val k = try { Store.work.submit<String?> { s.check(t) }.get(400, TimeUnit.MILLISECONDS) } catch (_: Exception) { null }; if (k != null) { closePanel(); warn = k; strip.warn(Tx.t(if (k == "link") "ochrona:link" else "ochrona:$k"), Tx.t("Wklej mimo to")) { ok -> warn = null; if (ok) paste(t, true) else { seenClip(); refresh() } }; return } }
+        val s = Store.scam; if (!sure && prefs.on("scam") && s != null) { val k = try { Store.work.submit<String?> { s.check(t) }.get(400, TimeUnit.MILLISECONDS) } catch (_: Exception) { null }; if (k != null) { openPanel(WarnPanel(this, Tx.t("ochrona:$k"), t) { ok -> closePanel(); if (ok) paste(t, true) else { seenClip(); refresh() } }); return } }
         accept(""); undo = null; put(t); auto = false; seenClip(); refresh()
     }
     fun seenClip() { clips.fresh()?.let { clipSeen = it.time } }
 
     /* ---------------- panele ---------------- */
-    fun openPanel(p: View) { accept(""); closePanel(); panel = p; row.visibility = View.GONE; body.addView(p, FrameLayout.LayoutParams(-1, -1)) }
+    fun openPanel(p: View) { accept(""); closePanel(); panel = p; row.visibility = View.GONE; body.addView(p, FrameLayout.LayoutParams(-1, -1)); warn = null; strip.tools() }
     fun closePanel() { dictation?.stop(); val p = panel ?: return; panel = null; body.removeView(p); row.visibility = View.VISIBLE; if (root != null) strip.tools() }
     fun clipboard() { if (panel is ClipPanel) { closePanel(); refresh() } else openPanel(ClipPanel(this, clips)) }
     fun shortcutsPanel() { if (panel is ShortPanel) { closePanel(); refresh() } else openPanel(ShortPanel(this)) }
