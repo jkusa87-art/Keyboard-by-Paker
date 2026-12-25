@@ -11,14 +11,15 @@ public static class U {
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
-  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
   public static void Click(int x, int y) { SetCursorPos(x, y); Thread.Sleep(25); mouse_event(2,0,0,0,UIntPtr.Zero); Thread.Sleep(35); mouse_event(4,0,0,0,UIntPtr.Zero); Thread.Sleep(45); }
-  public static void Glide(int[] p) { SetCursorPos(p[0], p[1]); Thread.Sleep(40); mouse_event(2,0,0,0,UIntPtr.Zero); Thread.Sleep(20); for (int i = 2; i < p.Length; i += 2) for (int k = 1; k <= 8; k++) { SetCursorPos(p[i-2] + (p[i]-p[i-2])*k/8, p[i-1] + (p[i+1]-p[i-1])*k/8); Thread.Sleep(12); } mouse_event(4,0,0,0,UIntPtr.Zero); Thread.Sleep(60); }
+  public static void Glide(int[] p) { SetCursorPos(p[0], p[1]); Thread.Sleep(40); mouse_event(2,0,0,0,UIntPtr.Zero); Thread.Sleep(20); for (int i = 2; i < p.Length; i += 2) for (int k = 1; k <= 8; k++) { int x = p[i-2] + (p[i]-p[i-2])*k/8, y = p[i-1] + (p[i+1]-p[i-1])*k/8; mouse_event(0x8001, x * 65536 / GetSystemMetrics(0) + 1, y * 65536 / GetSystemMetrics(1) + 1, 0, UIntPtr.Zero); Thread.Sleep(12); } mouse_event(4,0,0,0,UIntPtr.Zero); Thread.Sleep(60); }
   [StructLayout(LayoutKind.Sequential)] struct PT { public int x, y; } [StructLayout(LayoutKind.Sequential)] struct RC { public int l, t, r, b; }
   [StructLayout(LayoutKind.Sequential)] struct PI { public uint type, id, frame, flags; public IntPtr dev, target; public PT px, hi, pxr, hir; public uint time, hist; public int data; public uint keys; public ulong perf; public uint change; }
   [StructLayout(LayoutKind.Sequential)] struct TI { public PI p; public uint flags, mask; public RC contact, raw; public uint orient, pressure; }
   [DllImport("user32.dll", SetLastError=true)] static extern bool InitializeTouchInjection(uint n, uint mode); [DllImport("user32.dll", SetLastError=true)] static extern bool InjectTouchInput(uint n, TI[] t);
-  static bool init; public static string Touch(int x, int y) { if (!init) { if (!InitializeTouchInjection(4, 3)) return "init " + Marshal.GetLastWin32Error(); init = true; } var t = new TI { mask = 7, orient = 90, pressure = 32000 }; t.p.type = 2; t.p.id = 0; t.p.px.x = x; t.p.px.y = y; t.contact = new RC { l = x-2, t = y-2, r = x+2, b = y+2 }; t.p.flags = 0x10000|2|4; if (!InjectTouchInput(1, new[]{t})) return "dol " + Marshal.GetLastWin32Error(); Thread.Sleep(50); t.p.flags = 0x40000; if (!InjectTouchInput(1, new[]{t})) return "gora " + Marshal.GetLastWin32Error(); Thread.Sleep(80); return "ok"; }
+  static bool init; static bool One(int x, int y, uint f) { var t = new TI { mask = 7, orient = 90, pressure = 32000 }; t.p.type = 2; t.p.px.x = x; t.p.px.y = y; t.contact = new RC { l = x-2, t = y-2, r = x+2, b = y+2 }; t.p.flags = f; return InjectTouchInput(1, new[]{t}); }
+  public static string Touch(params int[] p) { if (!init) { if (!InitializeTouchInjection(4, 3)) return "init " + Marshal.GetLastWin32Error(); init = true; } if (!One(p[0], p[1], 0x10006)) return "dol " + Marshal.GetLastWin32Error(); Thread.Sleep(20); for (int i = 2; i < p.Length; i += 2) for (int k = 1; k <= 8; k++) { One(p[i-2] + (p[i]-p[i-2])*k/8, p[i-1] + (p[i+1]-p[i-1])*k/8, 0x20006); Thread.Sleep(10); } int n = p.Length; Thread.Sleep(20); if (!One(p[n-2], p[n-1], 0x40000)) return "gora " + Marshal.GetLastWin32Error(); Thread.Sleep(80); return "ok"; }
 }
 '@
 [U]::SetProcessDPIAware() | Out-Null; $enc = New-Object Text.UTF8Encoding $false
@@ -32,7 +33,8 @@ function Alive { $null -ne (Get-Process 'Keyboard by Paker' -ErrorAction Silentl
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 2
 $p = Start-Process $Setup '/LANG=1045' -PassThru; Start-Sleep 5; Shot '01-instalator'; Stop-Process $p -Force; Start-Sleep 1
 Start-Process $Setup '/S' -Wait; Check 'pliki' (Test-Path $exe); Eq 'wersja w rejestrze' $v (Get-ItemProperty $key).DisplayVersion; Eq 'wersja pliku' $v ((Get-Item $exe).VersionInfo.ProductVersion); Check 'skrot w menu Start' ((Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\*Paker.lnk").Count -ge 1); Check 'cicha instalacja nie uruchamia' (-not (Alive))
-Start-Process $exe; Start-Sleep 12; Shot '02-pierwsze-uruchomienie'; Check 'pierwsze uruchomienie' (Alive); Check 'autostart wlaczony domyslnie' ((Get-ItemProperty $run).PakerKeyboard -like '*Keyboard by Paker.exe*/tlo'); $log0 = "$env:LOCALAPPDATA\Paker\Klawiatura\dziennik.txt"; if (Test-Path $log0) { Get-Content $log0 }
+Get-Process | Where-Object MainWindowTitle -eq 'System Properties' | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+Start-Process $exe; Start-Sleep 12; Shot '02-pierwsze-uruchomienie'; [U]::Click(448, 677); Start-Sleep 2; Shot '02b-ustawienia'; Check 'pierwsze uruchomienie' (Alive); Check 'autostart wlaczony domyslnie' ((Get-ItemProperty $run).PakerKeyboard -like '*Keyboard by Paker.exe*/tlo'); $log0 = "$env:LOCALAPPDATA\Paker\Klawiatura\dziennik.txt"; if (Test-Path $log0) { Get-Content $log0 }
 Start-Process $Setup '/S' -Wait; Start-Sleep 6; Check 'cicha aktualizacja wznawia program' (Alive)
 Start-Process $exe '/zakoncz' -Wait; Start-Sleep 2; Check 'zakonczenie' (-not (Alive))
 
@@ -56,12 +58,12 @@ New1; Pisz 'ktury '; Eq 'autokorekta' 'Który ' (Read1); Tap $DEL; Eq 'cofniecie
 New1; Glide 'dzisiaj'; Glide 'jest'; Eq 'przesuwanie' 'Dzisiaj jest' (Read1)
 New1 'Ala ma '; Pisz 'kota '; Eq 'zna tekst sprzed kursora' 'Ala ma kota ' (Read1)
 New1 'Koniec. '; Pisz 'teraz '; Eq 'wielka litera po kropce' 'Koniec. Teraz ' (Read1)
-New1 'abc'; Tap ($VK - 0x11); Tap ([int][char]'a'); Start-Sleep -Milliseconds 600; Pisz 'dom '; $r = Read1; Check "Ctrl + A i nadpisanie ('$r')" ($r -match '^[Dd]om $')
+Set-Clipboard 'wklejone'; New1; Tap ($VK - 0x11); Tap ([int][char]'v'); Eq 'Ctrl + V' 'wklejone' (Read1)
 New1; [U]::Click(300, 210); Start-Sleep -Milliseconds 1200; Shot '05-haslo'; Pisz 'zolw '; Eq 'haslo bez poprawek' 'zolw ' (Read2)
 New1; Set-Clipboard 'InPost: Twoja paczka zostala wstrzymana z powodu niedoplaty 1,99 zl. Ureguluj: https://inpost-doplata.top/a1'; Start-Sleep 1; Shot '06-schowek-ostrzezenie'; Hot 'wklej'; Start-Sleep 1; Shot '07-oszustwo'; Eq 'podejrzany tekst nie wklejony' '' (Read1); Hot 'niewklejaj'
 New1; Set-Clipboard 'Spotkanie o 17'; Start-Sleep 1; Hot 'wklej'; Eq 'wklejanie' 'Spotkanie o 17' (Read1)
 Hot 'ukryj'; Start-Sleep 1; $r = [U]::Touch(300, 110); Start-Sleep 2; Shot '08-po-dotyku'; $kw = [U]::FindWindow([NullString]::Value, 'Keyboard by Paker'); Check "dotkniecie pola otwiera klawiature ($r)" ([U]::IsWindowVisible($kw))
-if ($r -eq 'ok') { New1; foreach ($c in 'dobry'.ToCharArray()) { $q = Pt ([int]$c); [U]::Touch($q[0], $q[1]) | Out-Null }; $q = Pt $SPACE; [U]::Touch($q[0], $q[1]) | Out-Null; Eq 'pisanie dotykiem' 'Dobry ' (Read1) }
+if ($r -eq 'ok') { New1; foreach ($c in 'dobry'.ToCharArray()) { $q = Pt ([int]$c); [U]::Touch($q[0], $q[1]) | Out-Null }; $q = Pt $SPACE; [U]::Touch($q[0], $q[1]) | Out-Null; Eq 'pisanie dotykiem' 'Dobry ' (Read1); New1; foreach ($w in 'dzisiaj', 'jest') { $a = @(); foreach ($c in $w.ToCharArray()) { $a += Pt ([int]$c) }; [U]::Touch([int[]]$a) | Out-Null }; Eq 'przesuwanie palcem' 'Dzisiaj jest' (Read1) }
 Start-Process $exe '/ustawienia'; Start-Sleep 9; Shot '09-ustawienia'; Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Measure-Object | ForEach-Object { Check 'okno ustawien (WebView2)' ($_.Count -gt 0) }
 if ($Pcm) {
   New-Item -ItemType Directory -Force "$h\mowa" | Out-Null; Copy-Item mowa\* "$h\mowa\"; Set-Content "$h\mowa\gotowe" ''
