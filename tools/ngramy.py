@@ -17,6 +17,14 @@ def stream():
         b = g.read(40_000_000)
         if not b: break
         n += len(b); b = rest + b; i = b.rfind(b'\n') + 1; rest = b[i:]; yield b[:i].decode('utf8', 'ignore').replace('’', "'")
+def pobierz(u, p):
+    import time
+    for k in range(8):
+        try: urllib.request.urlretrieve(u, p); return
+        except Exception as e: print(u, e, flush=True); time.sleep(10 * (k + 1))
+    sys.exit('nie pobrano ' + u)
+if L == 'pl':
+    for x in ('pl_PL.aff', 'pl_PL.dic'): pobierz('https://raw.githubusercontent.com/LibreOffice/dictionaries/master/pl_PL/' + x, x)
 surf = collections.Counter(); start = collections.Counter(); ids = {}; pairs = np.zeros(0, np.int64); cnt = np.zeros(0, np.int64); buf = []
 def merge():
     global pairs, cnt, buf
@@ -56,8 +64,6 @@ def case(lw):
 words = [w for w, c in tot.most_common(1_500_000) if len(w) <= 28 and (c >= 4 if L == 'pl' else c >= 12)]
 print('słów', len(words), flush=True)
 if L == 'pl': # polska lista sprawdzona słownikiem sjp.pl (Apache 2.0)
-    base = 'https://raw.githubusercontent.com/LibreOffice/dictionaries/master/pl_PL/'
-    for x in ('pl_PL.aff', 'pl_PL.dic'): urllib.request.urlretrieve(base + x, x)
     def ok(ws): return set(subprocess.run(['hunspell', '-i', 'utf-8', '-d', './pl_PL', '-G'], input='\n'.join(ws), stdout=subprocess.PIPE, text=True).stdout.split('\n'))
     a = ok(words); cap = ok([w.capitalize() for w in words]); keep = []
     for w in words:
