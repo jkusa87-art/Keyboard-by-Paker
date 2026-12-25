@@ -3,7 +3,7 @@ namespace PakerKeyboard {
 /// <summary>Wie, w jakim polu stoi kursor: czy to hasło, co jest przed kursorem i czy dotknięto pola tekstowego. Nie czyta klawiszy z fizycznej klawiatury, zauważa tylko, że ktoś jej użył.</summary>
 sealed class Focuser : NativeWindow {
     public struct Info { public bool Secret, Plain, Whole; public string Before; }
-    static readonly BlockingCollection<Action> q = new BlockingCollection<Action>(); static KeyboardForm form; static int asked; static string field; // spóźnione zgłoszenie tego samego pola nie może przerwać słowa static int touchAt = -99999; static Point touchPt; Native.HookProc hook; IntPtr hh; static readonly int me = Process.GetCurrentProcess().Id;
+    static readonly BlockingCollection<Action> q = new BlockingCollection<Action>(); static KeyboardForm form; static int asked; static string field; /* spóźnione zgłoszenie tego samego pola nie może przerwać słowa */ static int touchAt = -99999; static Point touchPt; Native.HookProc hook; IntPtr hh; static readonly int me = Process.GetCurrentProcess().Id;
     public Focuser(KeyboardForm f) {
         form = f; var t = new Thread(() => { foreach (var a in q.GetConsumingEnumerable()) try { a(); } catch { } }) { IsBackground = true, Name = "pole" }; t.SetApartmentState(ApartmentState.MTA); t.Start();
         q.Add(() => Automation.AddAutomationFocusChangedEventHandler((o, e) => { string id = null; try { id = string.Join(".", ((AutomationElement)o).GetRuntimeId()); } catch { } if (id != null && id == field) return; field = id; Post(() => form.FieldReset()); Ask(60); }));
