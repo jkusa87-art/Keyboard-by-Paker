@@ -56,6 +56,7 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
         f.setOnApplyWindowInsetsListener { v, i -> // miejsce na przyciski Androida pod klawiaturą
             @Suppress("DEPRECATION") val b = if (Build.VERSION.SDK_INT >= 30) i.getInsets(WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout()) else null
             @Suppress("DEPRECATION") if (b != null) v.setPadding(b.left, 0, b.right, b.bottom) else v.setPadding(0, 0, 0, i.systemWindowInsetBottom); i }
+        f.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener { override fun onViewAttachedToWindow(v: View) { v.requestApplyInsets() }; override fun onViewDetachedFromWindow(v: View) {} })
         panel = null; root = f; style(); return f
     }
     fun dp(v: Int) = (v * resources.displayMetrics.density + .5f).toInt()
@@ -96,10 +97,11 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
         keys.spare = if (addr) (if (v == InputType.TYPE_TEXT_VARIATION_URI) '/' else '@') else ','
         action = if (i.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) 0 else i.imeOptions and EditorInfo.IME_MASK_ACTION
         keys.enterIcon = when (action) { EditorInfo.IME_ACTION_SEARCH -> "search"; EditorInfo.IME_ACTION_SEND -> "send"; EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_NEXT -> "next"; EditorInfo.IME_ACTION_DONE -> "done"; else -> "enter" }; keys.enterAccent = keys.enterIcon != "enter"
-        style(); loadLang(); if (prefs.p.getBoolean("dictate", false)) { prefs.p.edit().remove("dictate").apply(); ui.postDelayed({ voice() }, 300) }
+        style(); loadLang(); root?.requestApplyInsets(); if (prefs.p.getBoolean("dictate", false)) { prefs.p.edit().remove("dictate").apply(); ui.postDelayed({ voice() }, 300) }
         caps(); refresh()
     }
     override fun onFinishInputView(f: Boolean) { super.onFinishInputView(f); closePanel(); reset(); Store.save(this) }
+    override fun onWindowShown() { super.onWindowShown(); root?.requestApplyInsets() }
     override fun onWindowHidden() { super.onWindowHidden(); closePanel() }
 
     /* ---------------- pole tekstowe ---------------- */
