@@ -10,38 +10,21 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: { l: [pl, en, de, fr, es, it, pt, nl, cs, sk, uk, ru, tr] }
+      matrix: { l: [uk] }
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y -qq hunspell > /dev/null; pip install -q numpy; python3 tools/ngramy.py ${{ matrix.l }} wynik
       - run: xz -T0 wynik/*
       - uses: actions/upload-artifact@v4
         with: { name: 's-${{ matrix.l }}', path: wynik }
-  inne:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          mkdir wynik; curl -fsSL https://downloads.tatoeba.org/exports/per_language/pol/pol_sentences.tsv.bz2 | bunzip2 | cut -f3 | shuf -n 6000 --random-source=<(yes) > wynik/pl.zdania.txt
-          curl -fsSL https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2 | bunzip2 | cut -f3 | shuf -n 6000 --random-source=<(yes) > wynik/en.zdania.txt; wc wynik/*
-          curl -sL https://huggingface.co/api/datasets/futo-org/swipe.futo.org | head -c 3000; echo; curl -sL https://huggingface.co/datasets/futo-org/swipe.futo.org/raw/main/README.md | head -80
-      - uses: actions/upload-artifact@v4
-        with: { name: s-inne, path: wynik }
-  mowa:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix: { m: [parakeet, whisper-base, whisper-small] }
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install -q sherpa-onnx soundfile numpy; python3 tools/porownaj_mowe.py ${{ matrix.m }}
   zbierz:
     if: always()
-    needs: [slowa, inne]
+    needs: [slowa]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: s-*, path: d, merge-multiple: true }
       - run: |
-          git checkout --orphan dane && git rm -rfq --cached . && git add -f d
-          git -c user.name=PakerSoft.com -c user.email=PakerSoft@gmail.com commit -qm "Dane do słowników" && git push -qf origin dane
+          git checkout --orphan dane-uk && git rm -rfq --cached . && git add -f d
+          git -c user.name=PakerSoft.com -c user.email=PakerSoft@gmail.com commit -qm "Dane do słowników" && git push -qf origin dane-uk
