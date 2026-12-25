@@ -1,0 +1,10 @@
+Keyboard and Voice Typing by Paker (Klawiatura i Dyktowanie by Paker)
+Copyright © 2026 PakerSoft (pakersoft.com)
+
+PL: Programu możesz używać bezpłatnie w domu, w firmie, w szkole i w urzędzie oraz przekazywać dalej niezmieniony plik instalacyjny.
+Kod źródłowy jest udostępniony do wglądu. Kopiowanie kodu do innych programów i wydawanie zmienionych wersji wymaga zgody PakerSoft.
+Program jest dostarczany bez gwarancji. Składniki innych autorów mają własne licencje: NOTICE.md.
+
+EN: You may use the program free of charge at home, at work, at school and in public offices, and pass on the unmodified installation file.
+The source code is published for inspection. Copying it into other programs or releasing modified versions requires PakerSoft's consent.
+The program is provided without warranty. Third-party components keep their own licences: NOTICE.md.
