@@ -72,6 +72,6 @@ fun main(a: Array<String>) {
         return }
     val r = glideReal(en, re); println("Prawdziwe przesunięcia EN bez kontekstu: %.1f%% / w pasku %.1f%% ".format(r.first, r.second) + r.third)
     println("PL przesuwanie: " + glidePl(pl, hard))
-    for (w in listOf("ktury", "zolw", "chcialbym", "napewno", "rzuty", "dzieki", "przepraszma", "zadanie", "moze", "ze", "prosze", "niewiem", "wogole", "narazie", "zkad", "polska", "warszawa", "Kasia", "xiaomi", "byc")) { val g = Geo(pl.lang); val s = pl.suggest(w.map { Tap(g.x(it), g.y(it), it) }, "", true, Engine.Fix.NORMAL); println("$w → fix=${s.fix} ${s.words}") }
+    for (w in listOf("ktury", "zolw", "chcialbym", "napewno", "rzuty", "dzieki", "przepraszma", "zadanie", "moze", "ze", "prosze", "niewiem", "wogole", "narazie", "zkad", "polska", "warszawa", "Kasia", "xiaomi", "byc", "blik", "paczkomat", "wogole")) { val g = Geo(pl.lang); val s = pl.suggest(w.map { Tap(g.x(it), g.y(it), it) }, "", true, Engine.Fix.NORMAL); println("$w → fix=${s.fix} ${s.words}") }
     println("po „nie”: ${pl.next("nie", false)}, początek: ${pl.next("", true)}, po „dzień”: ${pl.next("dzień", false)}")
 }
