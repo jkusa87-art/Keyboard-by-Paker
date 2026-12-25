@@ -122,7 +122,8 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
     }
     private fun caps() {
         if (keys.shift == 2) return; val m = currentInputEditorInfo?.inputType ?: 0; var s = 0
-        if (prefs.on("caps") && !secret && !raw && comp.isEmpty()) { val t = if (plain) m else m or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES; if (!plain && ic?.getCursorCapsMode(t) ?: 0 != 0) s = 1 }
+        val want = InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+        if (prefs.on("caps") && !plain && comp.isEmpty() && m and want != 0) { val b = before(8); val t = b.trimEnd(' '); if ((ic?.getCursorCapsMode(m) ?: 0) != 0 || t.isEmpty() || t.last() == '\n' || (t.last() in ".!?…" && t.length < b.length)) s = 1 }
         if (keys.shift != s && !manual) { keys.shift = s; keys.rebuild() }
     }
     private var manual = false; private var shiftAt = 0L

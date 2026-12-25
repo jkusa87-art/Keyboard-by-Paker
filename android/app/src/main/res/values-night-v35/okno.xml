@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- wygląd okna programów Paker; jasny i ciemny jak w systemie, żeby strona dobrze rozpoznała tryb -->
+<resources>
+    <style name="PakerOkno" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>

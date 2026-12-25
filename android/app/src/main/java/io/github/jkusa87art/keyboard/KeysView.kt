@@ -179,6 +179,8 @@ class Overlay(c: Context) : View(c) {
     private val dp = resources.displayMetrics.density; private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val at = IntArray(2); private val me = IntArray(2)
     private var cells = ArrayList<Triple<RectF, String, Boolean>>(); private var look: Look? = null; private var path: Path? = null
     private fun shift(v: View): PointF { v.getLocationInWindow(at); getLocationInWindow(me); return PointF((at[0] - me[0]).toFloat(), (at[1] - me[1]).toFloat()) }
+    /** Nie rozpycha klawiatury: przyjmuje jej wysokość, a sama o nic nie prosi. */
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(if (MeasureSpec.getMode(w) == MeasureSpec.EXACTLY) MeasureSpec.getSize(w) else 0, if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else 0)
     fun clear() { cells = ArrayList(); path = null; invalidate() }
     fun bubble(v: View, r: RectF, t: String, l: Look) { val o = shift(v); val w = max(r.width() * 1.25f, 44 * dp); val hh = max(r.height() * 1.05f, 46 * dp); val cx = (o.x + r.centerX()).coerceIn(w / 2, max(w / 2, width - w / 2)); val top = max(0f, o.y + r.top - hh); cells = arrayListOf(Triple(RectF(cx - w / 2, top, cx + w / 2, top + hh), t, false)); look = l; path = null; invalidate() }
     private fun box(v: View, r: RectF, n: Int, i: Int): RectF { // pierwszy znak nad palcem, reszta w stronę środka ekranu, po 5 w rzędzie
