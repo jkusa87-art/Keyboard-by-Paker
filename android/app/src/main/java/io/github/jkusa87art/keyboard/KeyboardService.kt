@@ -80,7 +80,7 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
     override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); if (root != null) { Tx.load(this); setInputView(onCreateInputView()); loadLang() } }
 
     private fun loadLang() {
-        lang = Lang.of(prefs.active); keys.lang = lang; keys.globe = prefs.langs.size > 1; keys.spaceLabel = lang.name; keys.rebuild()
+        lang = Lang.of(prefs.active); keys.lang = lang; keys.globe = prefs.langs.map { Lang.of(it).latin }.distinct().size > 1 /* języki łacińskie przełącza przytrzymana spacja */; keys.spaceLabel = if (prefs.langs.size > 1) "Paker · ${lang.name}" else "Paker"; keys.mic = !secret; keys.rebuild()
         val second = if (prefs.on("both") && lang.latin) prefs.langs.firstOrNull { it != lang.code && Lang.of(it).latin } else null
         Store.open(this, lang.code, second) { if (root != null) refresh() }
     }
@@ -96,7 +96,7 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
         keys.mode = if (cls in listOf(InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_PHONE, InputType.TYPE_CLASS_DATETIME)) KeysView.NUMBER else KeysView.LETTERS
         keys.spare = if (addr) (if (v == InputType.TYPE_TEXT_VARIATION_URI) '/' else '@') else ','
         action = if (i.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) 0 else i.imeOptions and EditorInfo.IME_MASK_ACTION
-        keys.enterIcon = when (action) { EditorInfo.IME_ACTION_SEARCH -> "search"; EditorInfo.IME_ACTION_SEND -> "send"; EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_NEXT -> "next"; EditorInfo.IME_ACTION_DONE -> "done"; else -> "enter" }; keys.enterAccent = keys.enterIcon != "enter"
+        keys.enterIcon = when (action) { EditorInfo.IME_ACTION_SEARCH -> "search"; EditorInfo.IME_ACTION_SEND -> "send"; EditorInfo.IME_ACTION_GO, EditorInfo.IME_ACTION_NEXT -> "next"; EditorInfo.IME_ACTION_DONE -> "done"; else -> "enter" }; keys.enterAccent = false
         style(); loadLang(); root?.requestApplyInsets(); if (prefs.p.getBoolean("dictate", false)) { prefs.p.edit().remove("dictate").apply(); ui.postDelayed({ voice() }, 300) }
         caps(); refresh(); ui.postDelayed(late0, 750)
     }
@@ -227,6 +227,7 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
         val l = try { f.get(700, TimeUnit.MILLISECONDS) } catch (_: Exception) { emptyList() }; if (g != gen || l.isEmpty()) return
         comp.append(l[0]); glided = l; field.compose(comp.toString()); shiftUsed(); auto = false; strip.words(l, 0)
     }
+    override fun holdMic() = voice()
     override fun holdSpace() { if (prefs.langs.size > 1) nextLang() else getSystemService(InputMethodManager::class.java).showInputMethodPicker() }
     private fun nextLang() { accept(""); val l = prefs.langs; prefs.active = l[(l.indexOf(prefs.active) + 1) % l.size]; loadLang(); caps() }
     override fun feedback(code: Int) {

@@ -33,11 +33,11 @@ class Strip(private val s: KeyboardService) {
     private fun put(v: View) { mid.removeAllViews(); mid.addView(v, FrameLayout.LayoutParams(-1, -1)) }
 
     fun words(l: List<String>, best: Int) {
-        words = l; hot = best; toolsOpen = false; left.setImageResource(R.drawable.k_more); mic.visibility = View.VISIBLE; val n = l.take(3); val r = LinearLayout(s); if (n.isEmpty()) { tools(); return }
+        words = l; hot = best; toolsOpen = false; left.setImageResource(R.drawable.k_up); mic.visibility = View.GONE; val n = l.take(3); val r = LinearLayout(s); if (n.isEmpty()) { tools(); return }
         // najlepsze słowo zawsze na środku
         val o = when { n.size < 2 -> n.indices.toList(); best == 1 || best == -1 && s.typing() -> listOf(0, 1, 2).filter { it < n.size }; n.size == 3 -> listOf(1, 0, 2); else -> listOf(0, 1) }
-        o.forEachIndexed { q, i -> if (q > 0) r.addView(View(s).apply { setBackgroundColor(look.line) }, LinearLayout.LayoutParams(s.dp(1), s.dp(20)).apply { gravity = Gravity.CENTER_VERTICAL })
-            r.addView(label(n[i].replace('\n', ' '), if (s.prefs.int("size") == 3) 21f else 17f, i == best).apply { if (n[i].length > 14) ellipsize = TextUtils.TruncateAt.MIDDLE; setPadding(s.dp(4), 0, s.dp(4), 0); ripple(this); setOnClickListener { s.pick(n[i]) }; setOnLongClickListener { askForget(n[i]); true } }, LinearLayout.LayoutParams(0, -1, 1f)) }
+        o.forEach { i ->
+            r.addView(label(n[i].replace('\n', ' '), if (s.prefs.int("size") == 3) 25f else 21f).apply { if (i != best && n.size > 1) setTextColor(look.soft); setAutoSizeTextTypeUniformWithConfiguration(13, if (s.prefs.int("size") == 3) 25 else 21, 1, TypedValue.COMPLEX_UNIT_DIP); if (n[i].length > 14) ellipsize = TextUtils.TruncateAt.MIDDLE; setPadding(s.dp(4), 0, s.dp(4), 0); ripple(this); setOnClickListener { s.pick(n[i]) }; setOnLongClickListener { askForget(n[i]); true } }, LinearLayout.LayoutParams(0, -1, 1f)) }
         put(r)
     }
     private fun askForget(w: String) { put(LinearLayout(s).apply { gravity = Gravity.CENTER_VERTICAL; addView(label(Tx.t("Nie podpowiadać więcej: „{n}”?").replace("{n}", w), 14f).apply { maxLines = 2; gravity = Gravity.START or Gravity.CENTER_VERTICAL }, LinearLayout.LayoutParams(0, -1, 1f)); addView(chip(Tx.t("Zapomnij"), true) { s.forget(w) }); addView(button("close", "Zamknij") { words(words, hot) }, LinearLayout.LayoutParams(s.dp(40), -1)) }) }

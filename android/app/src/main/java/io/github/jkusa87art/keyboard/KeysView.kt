@@ -19,19 +19,20 @@ import kotlin.math.min
 class KeysView(c: Context, private val on: Listener) : View(c) {
     interface Listener {
         fun char(ch: Char, tap: Tap?, exact: Boolean); fun text(s: String); fun code(code: Int); fun glide(x: FloatArray, y: FloatArray, n: Int)
-        fun cursor(step: Int); fun deleteWord(); fun feedback(code: Int); fun holdSpace()
+        fun cursor(step: Int); fun deleteWord(); fun feedback(code: Int); fun holdSpace(); fun holdMic()
     }
     companion object {
         const val SHIFT = -1; const val DEL = -2; const val ENTER = -3; const val SPACE = -4; const val SYM = -5; const val SYM2 = -6; const val ABC = -7; const val EMOJI = -8; const val LANG = -9
+        const val MIC = "mic"
         const val LETTERS = 0; const val SYMBOLS = 1; const val MORE = 2; const val NUMBER = 3
     }
-    class Key(val label: String, val code: Int, val alts: String = "", val hint: String = "", val icon: String? = null, val fn: Boolean = false) {
+    class Key(val label: String, val code: Int, val alts: String = "", val hint: String = "", val icon: String? = null, val fn: Boolean = false, val sub: String = "") {
         val r = RectF(); val letter get() = code > 0 && label.length == 1 && label[0].isLetter()
     }
 
     var look = Look(false); var lang = Lang.of("pl"); var mode = LETTERS; var shift = 0 // 0 małe, 1 jedna duża, 2 same duże
     var numbers = false; var hints = false; var split = false; var glideOn = true; var preview = true; var big = false; var globe = false; var spare = ','
-    var enterIcon = "enter"; var enterAccent = false; var spaceLabel = ""
+    var enterIcon = "enter"; var enterAccent = false; var spaceLabel = ""; var mic = false
     var over: Overlay? = null
     private var keys = ArrayList<Key>(); private var geo = Geo(lang); private val dp = resources.displayMetrics.density
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val h = Handler(Looper.getMainLooper()); private val icons = HashMap<String, Drawable>()
@@ -42,18 +43,18 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
     private fun k(s: String, alts: String = "", hint: String = "") = Key(s, s[0].code, alts, hint)
     fun rebuild() {
         geo = Geo(lang); val rows = ArrayList<Pair<List<Key>, Float>>(); val cols: Float // wiersz i jego przesunięcie w klawiszach
-        val widths = HashMap<Key, Float>(); fun w(key: Key, f: Float) = key.also { widths[it] = f }
+        val widths = HashMap<Key, Float>(); val after = HashMap<Key, Float>() /* odstęp za klawiszem */; fun w(key: Key, f: Float) = key.also { widths[it] = f }
         when (mode) {
             LETTERS -> {
                 cols = lang.cols.toFloat(); if (numbers) rows.add("1234567890".map { w(k("$it", "½²³¼".let { _ -> NUM[it] ?: "" }), cols / 10) } to 0f)
                 lang.rows.forEachIndexed { r, s ->
-                    val l = ArrayList<Key>(); val off = (cols - s.length) / 2
-                    if (r == 2) l.add(w(Key("", SHIFT, icon = if (shift == 2) "caps" else if (shift == 1) "shift_on" else "shift", fn = true), off - .1f))
+                    val l = ArrayList<Key>(); val off = (cols - s.length) / 2; val sw = if (off > 1.25f) off - .2f else off // Shift i cofanie: odsunięte od liter
+                    if (r == 2) l.add(w(Key("", SHIFT, icon = if (shift == 2) "caps" else if (shift == 1) "shift_on" else "shift", fn = true), sw).also { after[it] = off - sw })
                     s.forEachIndexed { i, c ->
                         val a = lang.alts[c] ?: ""; val own = a.filter { ch -> ch in ownAlts(c) }; val d = if (r == 0 && !numbers && i < 10) "1234567890"[i].toString() else if (r > 0) SYM_HINT[r].getOrNull(i)?.toString() ?: "" else ""
                         l.add(k("$c", own + d + a.filter { it !in own }, d))
                     }
-                    if (r == 2) l.add(w(Key("", DEL, icon = "back", fn = true), off - .1f))
+                    if (r == 2) { after[l.last()] = off - sw; l.add(w(Key("", DEL, icon = "back", fn = true), sw)) }
                     rows.add(l to if (r == 2) 0f else off)
                 }
             }
@@ -71,16 +72,16 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
         }
         if (mode != NUMBER) {
             val l = ArrayList<Key>(); val u = cols / 10
-            l.add(w(Key(if (mode == LETTERS) "123" else "abc", if (mode == LETTERS) SYM else ABC, fn = true), 1.4f * u)); l.add(w(Key("", EMOJI, icon = "emoji", fn = true), u))
-            l.add(w(Key("$spare", spare.code, if (spare == ',') "!?;:'\"-" else ",", fn = true), u)); if (globe) l.add(w(Key("", LANG, icon = "globe", fn = true), u))
-            l.add(w(Key(spaceLabel, SPACE), (if (globe) 3.2f else 4.2f) * u)); l.add(w(Key(".", '.'.code, "?!,:;…@/-", fn = true), u)); l.add(w(Key("", ENTER, icon = enterIcon, fn = true), 1.4f * u)); rows.add(l to 0f)
+            l.add(w(Key(if (mode == LETTERS) "123" else "abc", if (mode == LETTERS) SYM else ABC, fn = true), u)); l.add(w(Key("", EMOJI, icon = "emoji", fn = true), u))
+            l.add(w(Key("$spare", spare.code, if (spare == ',') "!?;:'\"-" else ",", fn = true, sub = if (spare == ',' && mic) MIC else ""), u)); if (globe) l.add(w(Key("", LANG, icon = "globe", fn = true), u))
+            l.add(w(Key(spaceLabel, SPACE), (if (globe) 3.5f else 4.5f) * u)); l.add(w(Key(".", '.'.code, "?!,:;…@/-", fn = true, sub = ",!?"), u)); l.add(w(Key("", ENTER, icon = enterIcon, fn = true), 1.5f * u)); rows.add(l to 0f)
         }
         keys = ArrayList(rows.flatMap { it.first }); if (width == 0) return
         val gapU = if (split && mode == LETTERS) min(cols * .45f, (width / dp - 480f).coerceAtLeast(0f) / (width / dp) * cols) else 0f
         val u = width / (cols + gapU); val rh = height.toFloat() / rows.size
         rows.forEachIndexed { r, (l, off) ->
             var x = off
-            for (key in l) { val f = widths[key] ?: 1f; val mid = x + f / 2; val g = if (gapU == 0f) 0f else if (key.code == SPACE) 0f else if (mid >= cols / 2) gapU else 0f; key.r.set((x + g) * u, r * rh, (x + g + f + if (key.code == SPACE) gapU else 0f) * u, (r + 1) * rh); x += f }
+            for (key in l) { val f = widths[key] ?: 1f; val mid = x + f / 2; val g = if (gapU == 0f) 0f else if (key.code == SPACE) 0f else if (mid >= cols / 2) gapU else 0f; key.r.set((x + g) * u, r * rh, (x + g + f + if (key.code == SPACE) gapU else 0f) * u, (r + 1) * rh); x += f + (after[key] ?: 0f) }
         }
         if (BuildConfig.DEBUG) post { val o = IntArray(2); getLocationOnScreen(o); android.util.Log.i("PakerKeys", keys.joinToString(" ", "@${lang.code} $mode $shift ") { "${it.code}:${(o[0] + it.r.centerX()).toInt()}:${(o[1] + it.r.centerY()).toInt()}" }) } // tylko wersja testowa
         invalidate()
@@ -97,10 +98,14 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
             val acc = key.code == ENTER && enterAccent; val cx = rr.centerX(); val cy = rr.centerY(); val kh = rr.height()
             p.color = if (down) look.down else if (acc) look.acc else if (key.fn) look.fn else look.key; cv.drawRoundRect(rr, 7 * dp, 7 * dp, p)
             if (key.icon != null) { val d = icon(key.icon); val s = (min(kh * .56f, 30 * dp) * if (big) 1.15f else 1f).toInt() / 2; d.setBounds((cx - s).toInt(), (cy - s).toInt(), (cx + s).toInt(), (cy + s).toInt()); d.setTint(if (acc) look.onAcc else if (key.code == SHIFT && shift > 0) look.acc else look.ink); d.draw(cv); continue }
+            if (key.sub.isNotEmpty() && kh > 32 * dp) { // mały znak nad przecinkiem i kropką
+                if (key.sub == MIC) { val d = icon("mic"); val s = (kh * .15f).toInt(); val y = rr.top + kh * .23f; d.setBounds((cx - s).toInt(), (y - s).toInt(), (cx + s).toInt(), (y + s).toInt()); d.setTint(look.soft); d.draw(cv) }
+                else { p.color = look.soft; p.typeface = Typeface.DEFAULT; p.textAlign = Paint.Align.CENTER; p.textSize = kh * .22f; cv.drawText(key.sub, cx, rr.top + kh * .3f, p) }
+            }
             val t = if (key.letter && shift > 0) lang.upper(key.label) else key.label
             p.color = if (key.code == SPACE) look.soft else look.ink; p.textAlign = Paint.Align.CENTER; p.typeface = if (big) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            p.textSize = if (key.code == SPACE) 13 * dp else if (t.length > 1) min(16 * dp, kh * .4f) else min(kh * .6f, (if (big) 36 else 28) * dp); val tw = p.measureText(if (key.letter && lang.latin) (if (shift > 0) "W" else "m") else t); if (tw > rr.width() * .92f) p.textSize *= rr.width() * .92f / tw
-            cv.drawText(t, cx, cy - (p.ascent() + p.descent()) / 2 + if (hints && key.hint.isNotEmpty() && kh > 36 * dp) dp * 1.5f else 0f, p)
+            p.textSize = if (key.code == SPACE) 11 * dp else if (t.length > 1) min(16 * dp, kh * .4f) else min(kh * .6f, (if (big) 36 else 28) * dp); val tw = p.measureText(if (key.letter && lang.latin) (if (shift > 0) "W" else "m") else t); if (tw > rr.width() * .92f) p.textSize *= rr.width() * .92f / tw
+            cv.drawText(t, cx, if (key.code == SPACE) rr.bottom - 7 * dp else cy - (p.ascent() + p.descent()) / 2 + if (key.sub.isNotEmpty() && kh > 32 * dp) kh * .12f else if (hints && key.hint.isNotEmpty() && kh > 36 * dp) dp * 1.5f else 0f, p)
             if (hints && key.hint.isNotEmpty() && kh > 34 * dp) { p.color = look.soft; p.typeface = Typeface.DEFAULT; p.textSize = min(11.5f * dp, kh * .26f); p.textAlign = Paint.Align.RIGHT; cv.drawText(key.hint, rr.right - 3.5f * dp, rr.top + p.textSize * .98f, p) }
         }
     }
@@ -132,6 +137,7 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
         if (preview && key.letter) over?.bubble(this, key.r, if (shift > 0) lang.upper(key.label) else key.label, look)
         if (key.code == DEL) { on.code(DEL); val r = object : Runnable { var n = 0; override fun run() { if (t.done) return; if (n++ < 14) on.code(DEL) else on.deleteWord(); t.steps = 99; h.postDelayed(this, if (n < 14) 55 else 190) } }; t.rep = r; h.postDelayed(r, 420) }
         else if (key.code == SPACE) { val r = Runnable { if (t.steps == 0) { stop(t); on.holdSpace() } }; t.hold = r; h.postDelayed(r, 600) }
+        else if (key.sub == MIC) { val r = Runnable { if (!t.done) { stop(t); on.holdMic() } }; t.hold = r; h.postDelayed(r, 450) }
         else if (key.alts.isNotEmpty()) { val r = Runnable { if (t.done || t.gliding) return@Runnable; t.popup = key.alts.take(10).map { it }.toList(); t.sel = 0; on.feedback(key.code); show(t) }; t.hold = r; h.postDelayed(r, 330) }
         if (key.letter) { t.px.add(x); t.py.add(y) }
     }

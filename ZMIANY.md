@@ -1,3 +1,9 @@
+## 0.12.0 – układ jak w telefonie
+
+- Dolny rząd: 123, emoji, przecinek, długa spacja, kropka i szerszy Enter w kolorze klawiszy
+- Shift i cofanie odsunięte od liter, ciemniejsze tło, większe podpowiedzi z najlepszym słowem na środku
+- Przytrzymany przecinek włącza dyktowanie, a przytrzymana spacja zmienia język
+
 ## 0.11.0 – wygodniejszy układ
 
 - Większe litery i szare klawisze na prawie czarnym tle, bez drobnych znaków w rogach (można je włączyć w ustawieniach)
