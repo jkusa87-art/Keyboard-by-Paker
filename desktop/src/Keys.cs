@@ -6,7 +6,7 @@ sealed class KeyMap {
     public const int SHIFT = -1, DEL = -2, ENTER = -3, SPACE = -4, SYM = -5, SYM2 = -6, ABC = -7, EMOJI = -8, LANG = -9, VK = -1000; public const int LETTERS = 0, SYMBOLS = 1, MORE = 2;
     public List<Key> Keys = new List<Key>(); public Geo Geo;
     static readonly Dictionary<string, string> NATIONAL = new Dictionary<string, string> { ["pl"] = "ąćęłńóśźż", ["de"] = "ß", ["fr"] = "éèêëàâæùûüîïôœçÿ", ["es"] = "áéíóúü", ["it"] = "àèéìòù", ["pt"] = "ãáâàéêíõóôú", ["nl"] = "éëèïíöóü", ["cs"] = "áčďěéíňóřšťůúýž", ["sk"] = "áäčďéíľĺňôóŕšťúýž", ["uk"] = "ґ", ["ru"] = "ё", ["tr"] = "â" };
-    static readonly string[] HINT = { "", "@#&*-+()/", "\"':;!?_" }, A = { "1234567890", "@#$&_-()=%", "\"*':/!?+" }, B = { "~`|^[]{}<>", "€£¥§°•√π÷×", ";\\„”–…©™" };
+    static readonly string[] HINT = { "", "@#&*-+()/", "\"':;!?_" }, A = { "1234567890", "@#$&_-()=%", "\"*':/!?+" }, B = { "~`|^[]{}<>", "€£¥§°•√∞÷×", ";\\„”–…©™" };
     static readonly Dictionary<char, string> ALT = new Dictionary<char, string> { ['1'] = "¹½¼", ['2'] = "²⅔", ['3'] = "³¾", ['4'] = "⁴", ['5'] = "⁵", ['0'] = "°⁰", ['€'] = "$£¥₴₺", ['$'] = "€£¥₴₺¢", [';'] = ":", ['-'] = "–—", ['"'] = "„”“«»", ['\''] = "’‘", ['?'] = "¿", ['!'] = "¡", ['*'] = "★†", ['('] = "<[{", [')'] = ">]}", ['/'] = "\\", ['%'] = "‰", ['+'] = "±", ['&'] = "§", ['['] = "<", [']'] = ">", ['='] = "≠≈" };
     static Key K(string s, string alts = "", string hint = "") => new Key { Label = s, Code = s[0], Alts = alts, Hint = hint };
     public void Build(Lang lang, int mode, int shift, bool numbers, bool pc, bool globe, RectangleF box, float pcH) {
