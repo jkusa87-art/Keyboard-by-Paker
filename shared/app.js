@@ -53,7 +53,7 @@
     wyglad: [function () { return T('Wygląd'); }, function () {
       return [card(h(T('Wielkość klawiszy')), seg(st.p.size, [[0, T('Mała')], [1, T('Zwykła')], [2, T('Duża')], [3, T('Bardzo duża')]], function (v) { cmd('int', 'size:' + v); }), st.p.size === 3 && note(T('Największe litery, dobre dla seniora i słabszego wzroku.'))),
         PC ? card(h(T('Położenie')), seg(+st.p.dock, [[0, T('Pływająca')], [1, T('Na dole ekranu')]], function (v) { cmd('bool', 'dock:' + v); })) : card(h(T('Jedna ręka')), seg(st.p.hand, [[0, T('Cała szerokość')], [1, T('Lewa')], [2, T('Prawa')]], function (v) { cmd('int', 'hand:' + v); })),
-        card(PC && opt('pc', T('Klawisze komputera'), T('Esc, Tab, Ctrl, Win, Alt i strzałki nad literami.')), opt('numbers', T('Rząd cyfr nad literami')), st.wide && opt('split', T('Klawiatura dzielona na dwie części'), T('Na tablecie, do pisania kciukami.')), opt('preview', T('Powiększona litera nad palcem'))),
+        card(PC && opt('pc', T('Klawisze komputera'), T('Esc, Tab, Ctrl, Win, Alt i strzałki nad literami.')), opt('numbers', T('Rząd cyfr nad literami')), st.wide && opt('split', T('Klawiatura dzielona na dwie części'), T('Na tablecie, do pisania kciukami.')), opt('preview', T('Powiększona litera nad palcem')), opt('hints', T('Małe cyfry i znaki w rogach klawiszy'), T('Przytrzymanie klawisza działa zawsze.'))),
         card(!PC && opt('haptic', T('Drganie')), opt('sound', T('Dźwięk klawiszy'))),
         card(note(T('Tryb jasny, ciemny i język programu wybierzesz pod kołem zębatym. Klawiatura używa tych samych.'))), try_()]; }],
     dyktowanie: [function () { return T('Dyktowanie'); }, function () {

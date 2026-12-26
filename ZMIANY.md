@@ -1,3 +1,10 @@
+## 0.11.0 – wygodniejszy układ
+
+- Większe litery i szare klawisze na prawie czarnym tle, bez drobnych znaków w rogach (można je włączyć w ustawieniach)
+- Znaki po kolei jak w popularnych klawiaturach: cyfry u góry, pod nimi @ # $ & _ - ( ) = %
+- Dolny rząd: 123, emoji, przecinek, spacja, kropka, Enter
+- Więcej znaków na drugiej stronie: nawiasy, waluty, cudzysłowy
+
 ## 0.10.0 – wersja na Windows
 
 - Klawiatura na Windows 10 i 11: pływające okno albo pasek na dole ekranu, do dotyku i myszy

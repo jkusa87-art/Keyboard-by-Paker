@@ -4,7 +4,7 @@ namespace PakerKeyboard {
 public static class Prefs {
     public static readonly string Home = Environment.GetEnvironmentVariable("PAKER_KLAWIATURA") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Paker", "Klawiatura");
     public static readonly string App = AppDomain.CurrentDomain.BaseDirectory; static string FileName => Path.Combine(Home, "ustawienia.json");
-    public static readonly Dictionary<string, bool> BOOL = new Dictionary<string, bool> { ["glide"] = true, ["suggest"] = true, ["caps"] = true, ["dots"] = true, ["learn"] = true, ["scam"] = true, ["both"] = true, ["clip"] = true, ["numbers"] = false, ["split"] = false, ["haptic"] = false, ["sound"] = false, ["preview"] = true, ["pc"] = true, ["touch"] = true, ["dock"] = false };
+    public static readonly Dictionary<string, bool> BOOL = new Dictionary<string, bool> { ["glide"] = true, ["suggest"] = true, ["caps"] = true, ["dots"] = true, ["learn"] = true, ["scam"] = true, ["both"] = true, ["clip"] = true, ["numbers"] = false, ["split"] = false, ["haptic"] = false, ["sound"] = false, ["hints"] = false, ["preview"] = true, ["pc"] = true, ["touch"] = true, ["dock"] = false };
     public static readonly Dictionary<string, int> INT = new Dictionary<string, int> { ["fix"] = 2, ["size"] = 1, ["hand"] = 0 };
     static Dictionary<string, object> d = new Dictionary<string, object>(); public static event Action Changed; public static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 50000000 };
     public static void Load() { Directory.CreateDirectory(Home); try { d = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(FileName)) ?? d; } catch { } }

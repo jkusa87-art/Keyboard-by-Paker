@@ -4,7 +4,7 @@ namespace PakerKeyboard {
 sealed class Look {
     public readonly Color Bg, Key, Fn, Down, Ink, Soft, Acc, OnAcc, Line, Warn, WarnBg; public readonly bool Dark;
     static Color C(string h) => ColorTranslator.FromHtml(h);
-    public Look(bool dark) { Dark = dark; Color P(string l, string d) => C(dark ? d : l); Bg = P("#D9E0EC", "#0F1420"); Key = P("#FFFFFF", "#28324A"); Fn = P("#C0CADB", "#1A2235"); Down = P("#A9C8EE", "#3A4B70"); Ink = P("#18202F", "#EEF2FA"); Soft = P("#4F5D73", "#9AA6C0"); Acc = P("#1556A5", "#3B9EFF"); OnAcc = P("#FFFFFF", "#04101F"); Line = P("#B4C0D3", "#2A3550"); Warn = P("#B3263B", "#FF7384"); WarnBg = P("#FBE3E6", "#3A1A22"); }
+    public Look(bool dark) { Dark = dark; Color P(string l, string d) => C(dark ? d : l); Bg = P("#D9E0EC", "#121212"); Key = P("#FFFFFF", "#2A2A2A"); Fn = P("#C0CADB", "#2A2A2A"); Down = P("#A9C8EE", "#4A4A4A"); Ink = P("#18202F", "#F5F5F5"); Soft = P("#4F5D73", "#A3A3A3"); Acc = P("#1556A5", "#3B9EFF"); OnAcc = P("#FFFFFF", "#04101F"); Line = P("#B4C0D3", "#3A3A3A"); Warn = P("#B3263B", "#FF7384"); WarnBg = P("#FBE3E6", "#3A1A22"); }
     public static GraphicsPath Round(RectangleF r, float d) { var p = new GraphicsPath(); d = Math.Min(d, Math.Min(r.Width, r.Height)); if (d <= 0) { p.AddRectangle(r); return p; } p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90); p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p; }
     public static void Fill(Graphics g, RectangleF r, float d, Color c) { using (var p = Round(r, d)) using (var b = new SolidBrush(c)) g.FillPath(b, p); }
 

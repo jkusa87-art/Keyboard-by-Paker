@@ -30,7 +30,7 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
     }
 
     var look = Look(false); var lang = Lang.of("pl"); var mode = LETTERS; var shift = 0 // 0 małe, 1 jedna duża, 2 same duże
-    var numbers = false; var split = false; var glideOn = true; var preview = true; var big = false; var globe = false; var spare = ','
+    var numbers = false; var hints = false; var split = false; var glideOn = true; var preview = true; var big = false; var globe = false; var spare = ','
     var enterIcon = "enter"; var enterAccent = false; var spaceLabel = ""
     var over: Overlay? = null
     private var keys = ArrayList<Key>(); private var geo = Geo(lang); private val dp = resources.displayMetrics.density
@@ -59,7 +59,7 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
             }
             SYMBOLS, MORE -> {
                 cols = 10f; val t = if (mode == SYMBOLS) SYM_A else SYM_B
-                t.forEachIndexed { r, s -> val l = ArrayList<Key>(); if (r == 2) l.add(w(Key(if (mode == SYMBOLS) "=\\<" else "?123", if (mode == SYMBOLS) SYM2 else SYM, fn = true), 1.4f)); s.forEach { l.add(k("$it", NUM[it] ?: SYM_ALT[it] ?: "")) }; if (r == 2) l.add(w(Key("", DEL, icon = "back", fn = true), 1.4f)); rows.add(l to if (r == 2) 0f else (cols - s.length) / 2) }
+                t.forEachIndexed { r, s -> val l = ArrayList<Key>(); if (r == 2) l.add(w(Key(if (mode == SYMBOLS) "{&=" else "123", if (mode == SYMBOLS) SYM2 else SYM, fn = true), 1f)); s.forEach { l.add(k("$it", NUM[it] ?: SYM_ALT[it] ?: "")) }; if (r == 2) l.add(w(Key("", DEL, icon = "back", fn = true), 1f)); rows.add(l to if (r == 2) 0f else (cols - s.length) / 2) }
             }
             else -> {
                 cols = 4f; listOf("123-", "456 ", "789", ",0.").forEachIndexed { r, s ->
@@ -71,9 +71,9 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
         }
         if (mode != NUMBER) {
             val l = ArrayList<Key>(); val u = cols / 10
-            l.add(w(Key(if (mode == LETTERS) "?123" else "ABC", if (mode == LETTERS) SYM else ABC, fn = true), 1.5f * u)); l.add(w(Key("$spare", spare.code, if (spare == ',') "!?;:'\"-" else ",", fn = true), u))
-            if (globe) l.add(w(Key("", LANG, icon = "globe", fn = true), u)); l.add(w(Key("", EMOJI, icon = "emoji", fn = true), u))
-            l.add(w(Key(spaceLabel, SPACE), (if (globe) 3f else 4f) * u)); l.add(w(Key(".", '.'.code, "?!,:;…@/-", fn = true), u)); l.add(w(Key("", ENTER, icon = enterIcon, fn = true), 1.5f * u)); rows.add(l to 0f)
+            l.add(w(Key(if (mode == LETTERS) "123" else "abc", if (mode == LETTERS) SYM else ABC, fn = true), 1.4f * u)); l.add(w(Key("", EMOJI, icon = "emoji", fn = true), u))
+            l.add(w(Key("$spare", spare.code, if (spare == ',') "!?;:'\"-" else ",", fn = true), u)); if (globe) l.add(w(Key("", LANG, icon = "globe", fn = true), u))
+            l.add(w(Key(spaceLabel, SPACE), (if (globe) 3.2f else 4.2f) * u)); l.add(w(Key(".", '.'.code, "?!,:;…@/-", fn = true), u)); l.add(w(Key("", ENTER, icon = enterIcon, fn = true), 1.4f * u)); rows.add(l to 0f)
         }
         keys = ArrayList(rows.flatMap { it.first }); if (width == 0) return
         val gapU = if (split && mode == LETTERS) min(cols * .45f, (width / dp - 480f).coerceAtLeast(0f) / (width / dp) * cols) else 0f
@@ -99,9 +99,9 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
             if (key.icon != null) { val d = icon(key.icon); val s = (min(kh * .56f, 30 * dp) * if (big) 1.15f else 1f).toInt() / 2; d.setBounds((cx - s).toInt(), (cy - s).toInt(), (cx + s).toInt(), (cy + s).toInt()); d.setTint(if (acc) look.onAcc else if (key.code == SHIFT && shift > 0) look.acc else look.ink); d.draw(cv); continue }
             val t = if (key.letter && shift > 0) lang.upper(key.label) else key.label
             p.color = if (key.code == SPACE) look.soft else look.ink; p.textAlign = Paint.Align.CENTER; p.typeface = if (big) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            p.textSize = if (key.code == SPACE) 13 * dp else if (t.length > 1) min(16 * dp, kh * .4f) else min(kh * .54f, (if (big) 34 else 25) * dp); val tw = p.measureText(if (key.letter && lang.latin) (if (shift > 0) "W" else "m") else t); if (tw > rr.width() * .92f) p.textSize *= rr.width() * .92f / tw
-            cv.drawText(t, cx, cy - (p.ascent() + p.descent()) / 2 + if (key.hint.isNotEmpty() && kh > 36 * dp) dp * 1.5f else 0f, p)
-            if (key.hint.isNotEmpty() && kh > 34 * dp) { p.color = look.soft; p.typeface = Typeface.DEFAULT; p.textSize = min(11.5f * dp, kh * .26f); p.textAlign = Paint.Align.RIGHT; cv.drawText(key.hint, rr.right - 3.5f * dp, rr.top + p.textSize * .98f, p) }
+            p.textSize = if (key.code == SPACE) 13 * dp else if (t.length > 1) min(16 * dp, kh * .4f) else min(kh * .6f, (if (big) 36 else 28) * dp); val tw = p.measureText(if (key.letter && lang.latin) (if (shift > 0) "W" else "m") else t); if (tw > rr.width() * .92f) p.textSize *= rr.width() * .92f / tw
+            cv.drawText(t, cx, cy - (p.ascent() + p.descent()) / 2 + if (hints && key.hint.isNotEmpty() && kh > 36 * dp) dp * 1.5f else 0f, p)
+            if (hints && key.hint.isNotEmpty() && kh > 34 * dp) { p.color = look.soft; p.typeface = Typeface.DEFAULT; p.textSize = min(11.5f * dp, kh * .26f); p.textAlign = Paint.Align.RIGHT; cv.drawText(key.hint, rr.right - 3.5f * dp, rr.top + p.textSize * .98f, p) }
         }
     }
 
@@ -168,10 +168,10 @@ class KeysView(c: Context, private val on: Listener) : View(c) {
 private val OWN = HashMap<String, HashMap<Char, String>>()
 private val NATIONAL = mapOf("pl" to "ąćęłńóśźż", "de" to "ß", "fr" to "éèêëàâæùûüîïôœçÿ", "es" to "áéíóúü", "it" to "àèéìòù", "pt" to "ãáâàéêíõóôú", "nl" to "éëèïíöóü", "cs" to "áčďěéíňóřšťůúýž", "sk" to "áäčďéíľĺňôóŕšťúýž", "uk" to "ґ", "ru" to "ё", "tr" to "â")
 private val SYM_HINT = listOf("", "@#&*-+()/", "\"':;!?_")
-private val SYM_A = listOf("1234567890", "@#€_&-+()/", "*\"':;!?")
-private val SYM_B = listOf("~`|•√π÷×§∆", "£¥\$¢^°={}\\", "%©®™[]<>".take(7))
+private val SYM_A = listOf("1234567890", "@#\$&_-()=%", "\"*':/!?+")
+private val SYM_B = listOf("~`|^[]{}<>", "€£¥§°•√π÷×", ";\\„”–…©™")
 private val NUM = mapOf('1' to "¹½¼", '2' to "²⅔", '3' to "³¾", '4' to "⁴", '5' to "⁵", '0' to "°⁰")
-private val SYM_ALT = mapOf('€' to "\$£¥₴₺", '-' to "–—", '"' to "„”“«»", '\'' to "’‘", '?' to "¿", '!' to "¡", '*' to "★†", '(' to "<[{", ')' to ">]}", '/' to "\\", '%' to "‰", '+' to "±", '&' to "§", '[' to "<", ']' to ">", '=' to "≠≈")
+private val SYM_ALT = mapOf('$' to "€£¥₴₺¢", '€' to "\$£¥₴₺", ';' to ":", '-' to "–—", '"' to "„”“«»", '\'' to "’‘", '?' to "¿", '!' to "¡", '*' to "★†", '(' to "<[{", ')' to ">]}", '/' to "\\", '%' to "‰", '+' to "±", '&' to "§", '[' to "<", ']' to ">", '=' to "≠≈")
 private val NUMPAD_ALT = mapOf('0' to "+", ',' to "*/", '.' to ":#", '-' to "+()")
 
 /** Warstwa nad klawiaturą: powiększona litera, znaki po przytrzymaniu i ślad palca. */

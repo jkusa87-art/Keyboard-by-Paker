@@ -968,6 +968,36 @@
 "Açık veya koyu mod ile dili dişli simgesinden seçin. Klavye de aynısını kullanır.",
 "在齿轮图标中选择浅色、深色模式和语言，键盘会同步使用。"
 ],
+"Małe cyfry i znaki w rogach klawiszy": [
+"Small digits and symbols in key corners",
+"Kleine Ziffern und Zeichen in den Tastenecken",
+"Petits chiffres et symboles dans les coins des touches",
+"Números y símbolos pequeños en las esquinas de las teclas",
+"Piccoli numeri e simboli negli angoli dei tasti",
+"Pequenos números e símbolos nos cantos das teclas",
+"Kleine cijfers en tekens in de hoeken van toetsen",
+"Malé číslice a znaky v rozích kláves",
+"Malé číslice a znaky v rohoch klávesov",
+"Маленькі цифри й знаки в кутках клавіш",
+"Маленькие цифры и знаки в углах клавиш",
+"Tuş köşelerinde küçük rakam ve simgeler",
+"在按键角上显示小数字和符号"
+],
+"Przytrzymanie klawisza działa zawsze.": [
+"Holding a key always works.",
+"Gedrückthalten funktioniert immer.",
+"L’appui long fonctionne toujours.",
+"Mantener pulsada la tecla funciona siempre.",
+"La pressione prolungata funziona sempre.",
+"Manter a tecla premida funciona sempre.",
+"Een toets vasthouden werkt altijd.",
+"Podržení klávesy funguje vždy.",
+"Podržanie klávesu funguje vždy.",
+"Утримування клавіші працює завжди.",
+"Удержание клавиши работает всегда.",
+"Tuşa basılı tutmak her zaman çalışır.",
+"长按按键始终有效。"
+],
 "Dyktowanie": [
 "Dictation",
 "Diktat",

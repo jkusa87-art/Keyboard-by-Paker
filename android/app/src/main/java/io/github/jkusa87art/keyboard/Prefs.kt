@@ -10,7 +10,7 @@ import org.json.JSONObject
 class Prefs(private val c: Context) {
     val p = c.getSharedPreferences("klawiatura", Context.MODE_PRIVATE)
     companion object {
-        val BOOL = mapOf("glide" to true, "suggest" to true, "caps" to true, "dots" to true, "learn" to true, "scam" to true, "both" to true, "clip" to true, "numbers" to false, "split" to false, "haptic" to true, "sound" to false, "preview" to true)
+        val BOOL = mapOf("glide" to true, "suggest" to true, "caps" to true, "dots" to true, "learn" to true, "scam" to true, "both" to true, "clip" to true, "numbers" to false, "split" to false, "haptic" to true, "sound" to false, "preview" to true, "hints" to false)
         val INT = mapOf("fix" to 2, "size" to 1, "hand" to 0)
     }
     fun on(k: String) = p.getBoolean(k, BOOL[k]!!)

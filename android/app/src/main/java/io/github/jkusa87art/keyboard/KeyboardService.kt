@@ -70,7 +70,7 @@ class KeyboardService : InputMethodService(), KeysView.Listener {
         look = Look(prefs.dark); root?.setBackgroundColor(look.bg); strip.style(look); keys.look = look
         window.window?.let { w -> if (Build.VERSION.SDK_INT < 35) @Suppress("DEPRECATION") { w.navigationBarColor = look.bg }; if (Build.VERSION.SDK_INT >= 29) w.isNavigationBarContrastEnforced = false
             if (Build.VERSION.SDK_INT >= 30) w.insetsController?.setSystemBarsAppearance(if (look.dark) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS, WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS) }
-        keys.big = prefs.int("size") == 3; keys.numbers = prefs.on("numbers"); keys.glideOn = prefs.on("glide") && !secret && !raw; keys.preview = prefs.on("preview") && !secret
+        keys.big = prefs.int("size") == 3; keys.numbers = prefs.on("numbers"); keys.hints = prefs.on("hints"); keys.glideOn = prefs.on("glide") && !secret && !raw; keys.preview = prefs.on("preview") && !secret
         val wide = resources.displayMetrics.widthPixels / resources.displayMetrics.density; keys.split = prefs.on("split") && wide >= 560
         body.layoutParams = body.layoutParams.apply { height = keysHeight() }
         row.removeAllViews(); val hand = if (wide < 560 || landscape()) prefs.int("hand") else 0; val side = LinearLayout.LayoutParams(0, -1, .2f)
