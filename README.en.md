@@ -7,6 +7,7 @@
   <a href="https://github.com/jkusa87-art/Keyboard-by-Paker/releases/latest"><img src="https://img.shields.io/github/v/release/jkusa87-art/Keyboard-by-Paker?label=download&style=for-the-badge&color=f08a24" alt="Latest version"></a>
   <a href="https://github.com/jkusa87-art/Keyboard-by-Paker/releases"><img src="https://img.shields.io/github/downloads/jkusa87-art/Keyboard-by-Paker/total?label=downloads&style=for-the-badge" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android-blue?style=for-the-badge" alt="Windows | Android">
+  <a href="https://pakersoft.com/pomoc/?app=keyboard&lang=en"><img src="https://img.shields.io/badge/guide-how%20it%20works-7c3aed?style=for-the-badge" alt="Guide: how it works"></a>
   <a href="https://pakersoft.com/?app=keyboard"><img src="https://img.shields.io/badge/website-pakersoft.com-c2410c?style=for-the-badge" alt="pakersoft.com"></a>
 </p>
 
@@ -28,6 +29,16 @@ Always the latest version. Free, no account needed.
 Windows may show a SmartScreen warning because the files have no paid digital signature. Checksums are in `SHA256SUMS.txt` next to the release.
 
 Install and update every program with one click in **[Paker App Manager](https://github.com/jkusa87-art/Paker-Menedzer)**.
+
+## 🎬 How it works
+
+Short animated step-by-step guides to watch or read: **[see them all](https://pakersoft.com/pomoc/?app=keyboard&lang=en)**.
+
+- [Turn the keyboard on](https://pakersoft.com/pomoc/?app=keyboard&lang=en&g=0)
+- [Type faster](https://pakersoft.com/pomoc/?app=keyboard&lang=en&g=1)
+- [Large keys](https://pakersoft.com/pomoc/?app=keyboard&lang=en&g=2)
+- [Dictate offline](https://pakersoft.com/pomoc/?app=keyboard&lang=en&g=3)
+- [Your own shortcuts](https://pakersoft.com/pomoc/?app=keyboard&lang=en&g=4)
 
 ## 💬 Feedback and ideas
 
