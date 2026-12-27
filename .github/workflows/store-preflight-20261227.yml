@@ -1,0 +1,60 @@
+{
+  "name": "Keyboard-by-Paker Store review — no publication",
+  "on": {
+    "push": {
+      "branches": [
+        "store-preflight-20261227"
+      ],
+      "paths": [
+        ".github/workflows/store-preflight-20261227.yml"
+      ]
+    }
+  },
+  "permissions": {
+    "contents": "read"
+  },
+  "concurrency": {
+    "group": "store-preflight-Keyboard-by-Paker",
+    "cancel-in-progress": false
+  },
+  "jobs": {
+    "review": {
+      "if": "github.repository == 'jkusa87-art/Keyboard-by-Paker' && github.ref == 'refs/heads/store-preflight-20261227'",
+      "runs-on": "windows-latest",
+      "timeout-minutes": 30,
+      "steps": [
+        {
+          "uses": "actions/checkout@v4",
+          "with": {
+            "persist-credentials": false
+          }
+        },
+        {
+          "uses": "actions/setup-dotnet@v4",
+          "with": {
+            "dotnet-version": "10.0.x"
+          }
+        },
+        {
+          "name": "Audit exact existing Windows target and dependencies",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\ndotnet restore desktop/Keyboard.csproj -p:NuGetAudit=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low '-p:WarningsAsErrors=NU1900%3BNU1901%3BNU1902%3BNU1903%3BNU1904%3BNU1905'\nif($LASTEXITCODE){throw 'Restore/audit failed'}\ndotnet list desktop/Keyboard.csproj package --vulnerable --include-transitive --format json > review-vulnerabilities.json\nif($LASTEXITCODE){throw 'Vulnerability list failed'}\n$a=Get-Content review-vulnerabilities.json -Raw|ConvertFrom-Json\nif(!$a.projects){throw 'Missing audit results'}\nforeach($project in $a.projects){foreach($f in $project.frameworks){foreach($pkg in @($f.topLevelPackages)+@($f.transitivePackages)){if($pkg.vulnerabilities){throw ('Vulnerable dependency: '+$pkg.id)}}}}\ndotnet list desktop/Keyboard.csproj package --include-transitive --format json > review-dependencies.json\nif($LASTEXITCODE){throw 'Dependency list failed'}"
+        },
+        {
+          "name": "Build existing net48 Windows layout, without keyboard capture or publication",
+          "shell": "pwsh",
+          "run": "$ErrorActionPreference='Stop'\n$v=(Get-Content wersja.json -Raw|ConvertFrom-Json).version\ndotnet build desktop/Keyboard.csproj -c Release --no-restore -p:Version=$v -o review-publish\nif($LASTEXITCODE){throw 'Review build failed'}\nif(!(Test-Path 'review-publish/Keyboard by Paker.exe')){throw 'Missing exe'}\nGet-FileHash 'review-publish/Keyboard by Paker.exe' -Algorithm SHA256|ConvertTo-Json|Set-Content review-exe.json\nGet-ChildItem review-publish -File -Recurse|ForEach-Object{$_.FullName.Substring((Resolve-Path review-publish).Path.Length+1)}|Set-Content review-files.txt"
+        },
+        {
+          "uses": "actions/upload-artifact@v4",
+          "if": "always()",
+          "with": {
+            "name": "keyboard-review-evidence",
+            "path": "review-*.json\nreview-files.txt\ndesktop/Keyboard.csproj",
+            "retention-days": 7
+          }
+        }
+      ]
+    }
+  }
+}
