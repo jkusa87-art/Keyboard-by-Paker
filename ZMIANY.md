@@ -1,3 +1,9 @@
+## 0.12.1 – instrukcja w programie
+
+W ustawieniach jest przycisk „Jak to działa”. Otwiera krótką, animowaną instrukcję programu w Twoim języku (potrzebny jest internet).
+
+Settings now have a “How it works” button. It opens a short animated guide to the program in your language (internet required).
+
 ## 0.12.0 – układ jak w telefonie
 
 - Dolny rząd: 123, emoji, przecinek, długa spacja, kropka i szerszy Enter w kolorze klawiszy
