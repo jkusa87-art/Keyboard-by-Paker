@@ -1,3 +1,9 @@
+## 0.12.4 – wspólne kolory
+
+Klawiatura i jej ustawienia mają teraz te same kolory co strona PakerSoft.com, Menedżer Paker i Launcher, w jasnym i ciemnym wyglądzie. Zakładki w ustawieniach można zmieniać palcem: przesuń ekran w lewo albo w prawo.
+
+The keyboard and its settings now use the same colours as PakerSoft.com, Paker Manager and the Launcher, in both the light and dark look. Tabs in the settings can be switched with a finger: swipe left or right.
+
 ## 0.12.3 – wklejanie myszą
 
 Na komputerze prawy przycisk myszy w polach tekstowych otwiera menu „Wytnij, Kopiuj, Wklej, Zaznacz wszystko”, więc tekst można wkleić myszą.

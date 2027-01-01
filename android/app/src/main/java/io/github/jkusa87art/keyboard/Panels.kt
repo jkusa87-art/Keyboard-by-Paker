@@ -33,7 +33,7 @@ open class Panel(protected val s: KeyboardService, title: String?) : LinearLayou
         if (title != null) addView(LinearLayout(s).apply { gravity = Gravity.CENTER_VERTICAL; addView(text(title, 15f, true).apply { setPadding(s.dp(12), 0, 0, 0) }, LayoutParams(0, -1, 1f)); addView(icon("keys", "Klawiatura") { s.closePanel(); s.refresh() }, LayoutParams(s.dp(52), -1)) }, LayoutParams(-1, s.dp(40)))
     }
     fun text(t: String, size: Float, bold: Boolean = false) = TextView(s).apply { this.text = t; setTextColor(look.ink); setTextSize(TypedValue.COMPLEX_UNIT_DIP, size); gravity = Gravity.CENTER_VERTICAL; if (bold) typeface = android.graphics.Typeface.DEFAULT_BOLD }
-    fun icon(n: String, d: String, on: Boolean = false, f: () -> Unit) = ImageView(s).apply { setImageResource(s.resources.getIdentifier("k_$n", "drawable", s.packageName)); setColorFilter(if (on) look.acc else look.soft); scaleType = ImageView.ScaleType.CENTER; contentDescription = Tx.t(d); setOnClickListener { f() } }
+    fun icon(n: String, d: String, on: Boolean = false, f: () -> Unit) = ImageView(s).apply { setImageResource(s.resources.getIdentifier("k_$n", "drawable", s.packageName)); setColorFilter(if (on) look.accText else look.soft); scaleType = ImageView.ScaleType.CENTER; contentDescription = Tx.t(d); setOnClickListener { f() } }
     fun card() = LinearLayout(s).apply { gravity = Gravity.CENTER_VERTICAL; background = GradientDrawable().apply { cornerRadius = s.dp(10).toFloat(); setColor(look.key) }; setPadding(s.dp(12), s.dp(4), s.dp(2), s.dp(4)); minimumHeight = s.dp(46) }
     fun scroll() { addView(ScrollView(s).apply { addView(list) }, LayoutParams(-1, 0, 1f)) }
     fun empty(t: String) = list.addView(text(t, 14f).apply { setTextColor(look.soft); gravity = Gravity.CENTER; setPadding(s.dp(20), s.dp(24), s.dp(20), 0) })
@@ -55,8 +55,8 @@ class ClipPanel(s: KeyboardService, private val clips: Clips) : Panel(s, Tx.t("S
 class ShortPanel(s: KeyboardService) : Panel(s, Tx.t("Skróty")) {
     init {
         scroll(); val l = s.prefs.shortcuts; if (l.isEmpty()) empty(Tx.t("Skrót to np. „adr”, który zamienia się w cały adres. Dodasz go w ustawieniach."))
-        for ((k, t) in l) list.addView(card().apply { addView(text(k, 15f, true).apply { setTextColor(look.acc); setPadding(0, 0, s.dp(12), 0) }); addView(text(t.replace('\n', ' '), 15f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, LayoutParams(0, -2, 1f)); setOnClickListener { s.closePanel(); s.insert(t); s.refresh() } }, LayoutParams(-1, -2).apply { topMargin = s.dp(5) })
-        list.addView(s.run { TextView(this).apply { text = Tx.t("Dodaj skrót"); gravity = Gravity.CENTER; setTextColor(look.acc); setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD; setOnClickListener { settings("skroty") } } }, LayoutParams(-1, s.dp(44)))
+        for ((k, t) in l) list.addView(card().apply { addView(text(k, 15f, true).apply { setTextColor(look.accText); setPadding(0, 0, s.dp(12), 0) }); addView(text(t.replace('\n', ' '), 15f).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }, LayoutParams(0, -2, 1f)); setOnClickListener { s.closePanel(); s.insert(t); s.refresh() } }, LayoutParams(-1, -2).apply { topMargin = s.dp(5) })
+        list.addView(s.run { TextView(this).apply { text = Tx.t("Dodaj skrót"); gravity = Gravity.CENTER; setTextColor(look.accText); setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f); typeface = android.graphics.Typeface.DEFAULT_BOLD; setOnClickListener { settings("skroty") } } }, LayoutParams(-1, s.dp(44)))
     }
 }
 

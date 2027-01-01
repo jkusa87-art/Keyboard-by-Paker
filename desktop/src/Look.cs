@@ -2,9 +2,9 @@ using System; using System.Collections.Generic; using System.Drawing; using Syst
 namespace PakerKeyboard {
 /// <summary>Kolory i ikony: te same co na Androidzie.</summary>
 sealed class Look {
-    public readonly Color Bg, Key, Fn, Down, Ink, Soft, Acc, OnAcc, Line, Warn, WarnBg; public readonly bool Dark;
+    public readonly Color Bg, Key, Fn, Down, Ink, Soft, Acc, AccText, OnAcc, Line, Warn, WarnBg; public readonly bool Dark;
     static Color C(string h) => ColorTranslator.FromHtml(h);
-    public Look(bool dark) { Dark = dark; Color P(string l, string d) => C(dark ? d : l); Bg = P("#D9E0EC", "#141414"); Key = P("#FFFFFF", "#232323"); Fn = P("#C0CADB", "#232323"); Down = P("#A9C8EE", "#4A4A4A"); Ink = P("#18202F", "#F5F5F5"); Soft = P("#4F5D73", "#A3A3A3"); Acc = P("#1556A5", "#3B9EFF"); OnAcc = P("#FFFFFF", "#04101F"); Line = P("#B4C0D3", "#3A3A3A"); Warn = P("#B3263B", "#FF7384"); WarnBg = P("#FBE3E6", "#3A1A22"); }
+    public Look(bool dark) { Dark = dark; Color P(string l, string d) => C(dark ? d : l); Bg = P("#E1E6EE", "#0B101B"); Key = P("#FFFFFF", "#1F283A"); Fn = P("#CBD3E0", "#141B2A"); Down = P("#FFD9B8", "#4A3426"); Ink = P("#101828", "#F3F6FB"); Soft = P("#4B5870", "#B3BFD3"); Acc = P("#F97316", "#F97316"); AccText = P("#9A3412", "#FDBA74"); OnAcc = P("#101828", "#101828"); Line = P("#C3CBD9", "#263147"); Warn = P("#B3263B", "#FF7384"); WarnBg = P("#FBE3E6", "#3A1A22"); }
     public static GraphicsPath Round(RectangleF r, float d) { var p = new GraphicsPath(); d = Math.Min(d, Math.Min(r.Width, r.Height)); if (d <= 0) { p.AddRectangle(r); return p; } p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90); p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90); p.CloseFigure(); return p; }
     public static void Fill(Graphics g, RectangleF r, float d, Color c) { using (var p = Round(r, d)) using (var b = new SolidBrush(c)) g.FillPath(b, p); }
 

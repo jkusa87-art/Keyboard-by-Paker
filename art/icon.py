@@ -9,8 +9,8 @@ PTS = [(74, 262), (183, 336), (293, 262), (402, 336), (439, 262)]
 def svg(n, mic, wave):
     keys = ''.join(f'<rect x="{x-29}" y="{y}" width="58" height="58" rx="13" fill="url(#k)" stroke="#8fa3bf" stroke-width="5"/>' for x, y in [(x, 233 + r * 74) for r in range(2) for x in KX[r]] if x < 480)
     p = PTS[:n]; d = 'M' + ' L'.join(f'{x} {y}' for x, y in p) if n > 1 else ''
-    trail = f'<path d="{d}" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="{d}" fill="none" stroke="#f08a24" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>' if d else ''
-    x, y = p[-1]; dot = f'<circle cx="{x}" cy="{y}" r="27" fill="#fff"/><circle cx="{x}" cy="{y}" r="20" fill="#f08a24"/>'
+    trail = f'<path d="{d}" fill="none" stroke="#fff" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="{d}" fill="none" stroke="#f97316" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>' if d else ''
+    x, y = p[-1]; dot = f'<circle cx="{x}" cy="{y}" r="27" fill="#fff"/><circle cx="{x}" cy="{y}" r="20" fill="#f97316"/>'
     w = ''.join(f'<path d="M{324+i*36} {70-i*14}a{60+i*34} {60+i*34} 0 0 1 0 {78+i*28}M{188-i*36} {70-i*14}a{60+i*34} {60+i*34} 0 0 0 0 {78+i*28}" fill="none" stroke="#1c6fd1" stroke-width="15" stroke-linecap="round" opacity="{1 if i < wave else .18}"/>' for i in range(2))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd9e8"/></linearGradient>
 <linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6edf7"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5db4ff"/><stop offset="1" stop-color="#1c6fd1"/></linearGradient></defs>
