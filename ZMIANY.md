@@ -1,3 +1,9 @@
+## 0.12.6 – brak pamięci
+
+Android: gdy telefonowi brakuje pamięci, program nie zamyka się już sam, a okno ustawień wczytuje się na nowo.
+
+Android: when the phone runs out of memory, the app no longer closes by itself and the settings window reloads.
+
 ## 0.12.5 – nowe menu ustawień
 
 Nowe, mniejsze menu ustawień: koło zębate w prawym górnym rogu otwiera krótką listę, taką samą we wszystkich programach Paker. Jednym przyciskiem zmienisz wygląd: automatyczny, jasny albo ciemny. Język jest domyślnie taki jak w systemie, a lista rozwija się po kliknięciu. W tym samym miejscu są ustawienia programu i instrukcja „Jak to działa”.
